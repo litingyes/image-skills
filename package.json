@@ -6,6 +6,7 @@
     "asset:upload": "node scripts/upload-asset.ts",
     "build": "pnpm --filter @image-skills/web build",
     "check": "vp check",
+    "deploy": "pnpm --filter @image-skills/web run deploy",
     "dev": "pnpm --filter @image-skills/web dev",
     "fmt": "vp fmt",
     "fmt:check": "vp fmt --check",

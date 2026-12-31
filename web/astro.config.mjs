@@ -8,6 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(__dirname, '..')
 
 export default defineConfig({
+  site: 'https://image-skills.litingyes.dev',
   output: 'static',
   integrations: [preact()],
   vite: {

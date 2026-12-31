@@ -1,6 +1,6 @@
 # image-skills
 
-Scenario-based, zero-dependency **Agent Skills** for modern AI image generation, paired with a curated universal prompt gallery and Cloudflare R2 asset workflow.
+Scenario-based, zero-dependency **Agent Skills** for modern AI image generation, paired with a curated universal prompt gallery at **[image-skills.litingyes.dev](https://image-skills.litingyes.dev)** and a Cloudflare R2 asset workflow.
 
 - **English-first & universal:** Compiles clean natural-language prompts directly usable across modern image generators — no model-dialect fragmentation, no tag soup, no empty buzzwords.
 - **Self-contained skills:** `shared/` acts as the single source of truth; Vite+ pre-commit hooks automatically sync declared primitives and checklists into `skills/<slug>/references/shared/` so every skill works standalone.
@@ -101,7 +101,8 @@ pnpm run build      # Build static site into web/dist/
 pnpm run preview    # Preview the built site locally
 
 # Deploy static assets to Cloudflare Workers with cf
-pnpm --filter @image-skills/web deploy
+pnpm run deploy
+# Or directly: pnpm --filter @image-skills/web run deploy
 ```
 
 ## License

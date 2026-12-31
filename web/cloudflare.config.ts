@@ -5,6 +5,7 @@ export default defineConfig({
   worker: {
     name: 'image-skills',
     compatibilityDate: '2026-12-31',
+    domains: ['image-skills.litingyes.dev'],
     assets: {
       notFoundHandling: '404-page',
     },
