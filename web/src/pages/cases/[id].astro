@@ -1,0 +1,305 @@
+---
+import { getCollection, render } from 'astro:content'
+import ComparisonSlider from '../../components/ComparisonSlider'
+import CopyButton from '../../components/CopyButton.astro'
+import LightboxDialog from '../../components/LightboxDialog.astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import {
+  aspectRatioToCss,
+  buildPaletteGradient,
+  deriveAvifKey,
+  resolveMediaUrl,
+} from '../../lib/assets'
+
+export async function getStaticPaths() {
+  const cases = await getCollection('cases')
+  return cases.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }))
+}
+
+const { entry } = Astro.props
+const { Content } = await render(entry)
+const { data } = entry
+
+const outputUrl = resolveMediaUrl(data.media.outputKey)
+const outputAvifUrl = resolveMediaUrl(deriveAvifKey(data.media.outputKey))
+const referenceUrl = resolveMediaUrl(data.media.referenceKey)
+const showSlider = Boolean(outputUrl && referenceUrl)
+const paletteGradient = buildPaletteGradient(data.media.palettePreview)
+const palettePreview = data.media.palettePreview ?? ['#0d0d10', '#3a342c', '#c29b57', '#c93b2b']
+const uploadHint = `pnpm asset:upload path/to/image.png --case ${entry.id}`
+const skillInstallCmd = `npx skills add litingyes/image-skills --skill ${data.skill}`
+const lightboxId = `lightbox-${entry.id}`
+---
+
+<BaseLayout title={`${data.title} — image-skills`} description={data.summary}>
+  <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs text-ash">
+    <a href="/" class="transition hover:text-ink">
+      Gallery
+    </a>
+    <span aria-hidden="true">/</span>
+    <a href={`/skills/${data.skill}`} class="text-crimson transition hover:text-ink">
+      {data.skill}
+    </a>
+    <span aria-hidden="true">/</span>
+    <span class="text-ink">{entry.id}</span>
+  </nav>
+
+  <header class="mb-8 space-y-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <a
+        href={`/skills/${data.skill}`}
+        class="rounded-full border border-crimson/50 bg-crimson/15 px-3 py-0.5 font-mono text-xs text-ink transition hover:border-crimson"
+      >
+        {data.skill}
+      </a>
+      <span class="rounded-full border border-line bg-surface px-3 py-0.5 text-xs capitalize text-ash">
+        {data.shotType.replaceAll('-', ' ')}
+      </span>
+      <span class="rounded-full border border-line bg-surface px-3 py-0.5 font-mono text-xs text-ash">
+        {data.aspectRatio}
+      </span>
+    </div>
+
+    <h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
+      {data.title}
+    </h1>
+    <p class="max-w-3xl text-base leading-relaxed text-ash sm:text-lg">{data.summary}</p>
+  </header>
+
+  <section class="mb-10">
+    {showSlider && outputUrl && referenceUrl ? (
+      <ComparisonSlider
+        client:load
+        referenceUrl={referenceUrl}
+        referenceAlt={`Reference image for ${data.title}`}
+        outputUrl={outputUrl}
+        outputAlt={data.media.alt}
+        aspectRatio={data.aspectRatio}
+      />
+    ) : outputUrl ? (
+      <div class="space-y-3">
+        <div
+          class="overflow-hidden rounded-xl border border-line bg-canvas"
+          style={{ aspectRatio: aspectRatioToCss(data.aspectRatio) }}
+        >
+          <picture>
+            {outputAvifUrl && <source srcset={outputAvifUrl} type="image/avif" />}
+            <img
+              src={outputUrl}
+              alt={data.media.alt}
+              fetchpriority="high"
+              width={data.media.width}
+              height={data.media.height}
+              class="h-full w-full object-cover"
+            />
+          </picture>
+        </div>
+        <div class="flex justify-end">
+          <button
+            type="button"
+            id={`open-${lightboxId}`}
+            command="show-modal"
+            commandfor={lightboxId}
+            class="cursor-pointer rounded-md border border-line bg-surface px-3 py-1.5 font-mono text-xs text-ink transition hover:border-bronze hover:text-bronze"
+          >
+            Inspect full frame
+          </button>
+        </div>
+        <LightboxDialog
+          id={lightboxId}
+          title={data.title}
+          imageUrl={outputUrl}
+          alt={data.media.alt}
+        />
+      </div>
+    ) : (
+      <div
+        class="flex w-full flex-col justify-between gap-6 rounded-xl border border-line p-6 sm:p-8"
+        style={{
+          aspectRatio: aspectRatioToCss(data.aspectRatio),
+          backgroundImage: paletteGradient,
+        }}
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="rounded border border-bronze/50 bg-canvas/70 px-3 py-1 font-mono text-xs text-bronze backdrop-blur-sm">
+            Media pending upload to Cloudflare R2
+          </span>
+          <div class="flex items-center gap-2" aria-label="Target palette swatches">
+            {palettePreview.map((hex) => (
+              <span class="flex items-center gap-1.5 rounded border border-white/15 bg-canvas/70 px-2 py-0.5 font-mono text-[11px] text-ink/90 backdrop-blur-sm">
+                <span class="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: hex }}></span>
+                {hex}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div class="max-w-2xl space-y-2 rounded-lg border border-line/90 bg-canvas/80 p-4 backdrop-blur-sm">
+          <p class="text-xs text-ash">
+            Upload the rendered image to bucket <code>image-skills</code> and set{' '}
+            <code>media.status: ready</code>:
+          </p>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <code id="case-upload-cmd" class="font-mono text-xs text-ink sm:text-sm">
+              {uploadHint}
+            </code>
+            <CopyButton
+              targetId="case-upload-cmd"
+              label="Copy"
+              ariaLabel="Copy R2 asset upload command"
+            />
+          </div>
+          {data.comparison && (
+            <p class="pt-1 text-xs text-bronze">
+              Upload a reference image with <code>--role reference</code> to enable the interactive
+              Reference vs Replica slider.
+            </p>
+          )}
+        </div>
+      </div>
+    )}
+  </section>
+
+  <div class="grid gap-8 lg:grid-cols-[1.55fr_1fr]">
+    <div class="space-y-8">
+      <section class="rounded-xl border border-line bg-surface p-6">
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <h2 class="font-display text-2xl font-semibold text-ink">Universal Compiled Prompt</h2>
+          <CopyButton
+            targetId="compiled-prompt-text"
+            label="Copy prompt"
+            ariaLabel={`Copy prompt for ${data.title}`}
+          />
+        </div>
+        <p
+          id="compiled-prompt-text"
+          class="whitespace-pre-wrap rounded-lg border border-line bg-canvas p-4 font-mono text-sm leading-relaxed text-ink/95"
+        >
+          {data.prompt}
+        </p>
+      </section>
+
+      {data.comparison && (
+        <section class="rounded-xl border border-bronze/35 bg-surface p-6 space-y-5">
+          <h2 class="font-display text-2xl font-semibold text-ink">Diff-Revision Snapshot</h2>
+          <div>
+            <h3 class="mb-2 font-mono text-xs uppercase tracking-widest text-bronze">
+              Preserve-List (Locked Verbatim)
+            </h3>
+            <ul class="space-y-2 text-sm text-ink/90">
+              {data.comparison.preserveList.map((item) => (
+                <li class="flex gap-2.5">
+                  <span class="mt-1 text-bronze" aria-hidden="true">
+                    &#9670;
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 class="mb-2 font-mono text-xs uppercase tracking-widest text-crimson">
+              Surgical Delta Patch Notes
+            </h3>
+            <ul class="space-y-2 text-sm text-ink/90">
+              {data.comparison.deltaNotes.map((item) => (
+                <li class="flex gap-2.5">
+                  <span class="mt-1 text-crimson" aria-hidden="true">
+                    &rarr;
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <article class="prose-ink rounded-xl border border-line bg-surface p-6">
+        <Content />
+      </article>
+    </div>
+
+    <aside class="space-y-6">
+      <section class="rounded-xl border border-line bg-surface p-5 space-y-3">
+        <h2 class="font-display text-xl font-semibold text-ink">Install This Skill</h2>
+        <p class="text-sm text-ash">
+          Self-contained directory with synced shared references bundled automatically.
+        </p>
+        <div class="rounded-lg border border-line bg-canvas p-3">
+          <code id="case-skill-install" class="block break-all font-mono text-xs text-ink">
+            {skillInstallCmd}
+          </code>
+          <div class="mt-3 flex items-center justify-between gap-2">
+            <a
+              href={`/skills/${data.skill}`}
+              class="text-xs text-bronze underline underline-offset-4 hover:text-ink"
+            >
+              Read SKILL.md &rarr;
+            </a>
+            <CopyButton
+              targetId="case-skill-install"
+              label="Copy"
+              ariaLabel={`Copy install command for ${data.skill}`}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-xl border border-line bg-surface p-5 space-y-3">
+        <h2 class="font-display text-xl font-semibold text-ink">Prompt Breakdown</h2>
+        <ul class="space-y-2.5 text-sm leading-relaxed text-ink/90">
+          {data.breakdown.map((item) => (
+            <li class="flex gap-2.5">
+              <span
+                class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-bronze"
+                aria-hidden="true"
+              ></span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="rounded-xl border border-line bg-surface p-5 space-y-3">
+        <h2 class="font-display text-xl font-semibold text-ink">Veto Audit Checks</h2>
+        <ul class="space-y-2.5 text-sm leading-relaxed text-ink/90">
+          {data.vetoNotes.map((item) => (
+            <li class="flex gap-2.5">
+              <span class="mt-0.5 font-mono text-xs text-crimson" aria-hidden="true">
+                [!]
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="rounded-xl border border-line bg-surface p-5">
+        <h2 class="mb-3 font-mono text-xs uppercase tracking-widest text-ash">Tags</h2>
+        <div class="flex flex-wrap gap-1.5">
+          {data.tags.map((tag) => (
+            <span class="rounded border border-line bg-canvas px-2.5 py-1 text-xs text-ash">
+              #{tag}
+            </span>
+          ))}
+        </div>
+      </section>
+    </aside>
+  </div>
+</BaseLayout>
+
+{outputUrl && (
+  <script is:inline define:vars={{ lightboxId }}>
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      const btn = document.getElementById(`open-${lightboxId}`)
+      const dialog = document.getElementById(lightboxId)
+      if (btn && dialog instanceof HTMLDialogElement) {
+        btn.addEventListener('click', () => dialog.showModal())
+      }
+    }
+  </script>
+)}

@@ -1,0 +1,48 @@
+---
+interface Props {
+  targetId: string
+  label?: string
+  ariaLabel: string
+  class?: string
+}
+
+const { targetId, label = 'Copy', ariaLabel, class: extraClass = '' } = Astro.props
+---
+
+<span class={`copy-wrap ${extraClass}`}>
+  <button
+    type="button"
+    class="copy-btn rounded-md border border-line bg-surface-elevated px-2.5 py-1 text-xs font-medium text-ink transition hover:border-bronze/70 hover:text-bronze"
+    command="--copy"
+    commandfor={targetId}
+    aria-label={ariaLabel}
+  >
+    <svg
+      class="icon-copy h-3.5 w-3.5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+    </svg>
+    <svg
+      class="icon-check h-3.5 w-3.5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20 6 9 17l-5-5"></path>
+    </svg>
+    {label && <span>{label}</span>}
+  </button>
+  <span class="copy-tip" role="status"></span>
+</span>

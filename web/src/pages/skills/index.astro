@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content'
+import CopyButton from '../../components/CopyButton.astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+const skills = (await getCollection('skills')).sort((a, b) => a.id.localeCompare(b.id))
+const cases = await getCollection('cases')
+
+const counts = new Map<string, number>()
+for (const c of cases) {
+  counts.set(c.data.skill, (counts.get(c.data.skill) ?? 0) + 1)
+}
+---
+
+<BaseLayout title="Skills — image-skills">
+  <header class="mb-10 max-w-3xl space-y-4">
+    <p class="font-mono text-xs uppercase tracking-[0.22em] text-bronze">Self-Contained Skills</p>
+    <h1 class="font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+      Agent Skills Catalog
+    </h1>
+    <p class="text-base leading-relaxed text-ash sm:text-lg">
+      Each directory under <code>skills/</code> is synced automatically from <code>shared/</code> on
+      commit via Vite+ hooks so you can install one skill standalone or the entire pack with zero
+      broken links.
+    </p>
+  </header>
+
+  <div class="grid gap-6 md:grid-cols-2">
+    {skills.map((skill) => {
+      const cmdId = `install-${skill.id}`
+      const caseCount = counts.get(skill.id) ?? 0
+      return (
+        <article class="flex flex-col justify-between gap-6 rounded-xl border border-line bg-surface p-6">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded border border-crimson/50 bg-crimson/15 px-2.5 py-0.5 font-mono text-xs text-ink">
+                {skill.data.name}
+              </span>
+              <span class="font-mono text-xs text-ash">{caseCount} gallery case(s)</span>
+            </div>
+            <p class="text-sm leading-relaxed text-ash">{skill.data.description}</p>
+          </div>
+
+          <div class="space-y-3 border-t border-line pt-4">
+            <div class="flex items-center justify-between gap-2 rounded-lg border border-line bg-canvas px-3 py-2">
+              <code id={cmdId} class="truncate font-mono text-xs text-ink">
+                npx skills add litingyes/image-skills --skill {skill.id}
+              </code>
+              <CopyButton
+                targetId={cmdId}
+                label="Copy"
+                ariaLabel={`Copy install command for ${skill.id}`}
+              />
+            </div>
+
+            <a
+              href={`/skills/${skill.id}`}
+              class="inline-flex items-center gap-1.5 text-sm font-medium text-bronze transition hover:text-ink"
+            >
+              Read full SKILL.md &rarr;
+            </a>
+          </div>
+        </article>
+      )
+    })}
+  </div>
+</BaseLayout>

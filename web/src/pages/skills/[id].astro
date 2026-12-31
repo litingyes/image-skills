@@ -1,0 +1,97 @@
+---
+import { getCollection, render } from 'astro:content'
+import CopyButton from '../../components/CopyButton.astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+export async function getStaticPaths() {
+  const skills = await getCollection('skills')
+  return skills.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }))
+}
+
+const { entry } = Astro.props
+const { Content } = await render(entry)
+const relatedCases = (await getCollection('cases'))
+  .filter((c) => c.data.skill === entry.id)
+  .sort((a, b) => a.id.localeCompare(b.id))
+
+const installCmd = `npx skills add litingyes/image-skills --skill ${entry.id}`
+const githubSkillUrl = `https://github.com/litingyes/image-skills/tree/release/skills/${entry.id}`
+---
+
+<BaseLayout title={`${entry.data.name} — image-skills`} description={entry.data.description}>
+  <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs text-ash">
+    <a href="/skills" class="transition hover:text-ink">
+      Skills
+    </a>
+    <span aria-hidden="true">/</span>
+    <span class="text-ink">{entry.id}</span>
+  </nav>
+
+  <header class="mb-8 space-y-5 border-b border-line pb-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
+        {entry.data.name}
+      </h1>
+      <a
+        href={githubSkillUrl}
+        target="_blank"
+        rel="noreferrer"
+        class="rounded-md border border-line bg-surface px-3 py-1.5 font-mono text-xs text-bronze transition hover:border-bronze hover:text-ink"
+      >
+        Browse references on GitHub &rarr;
+      </a>
+    </div>
+
+    <p class="max-w-3xl text-base leading-relaxed text-ash">{entry.data.description}</p>
+
+    <div class="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface px-4 py-2.5">
+      <span class="font-mono text-xs text-crimson" aria-hidden="true">
+        $
+      </span>
+      <code id="skill-page-install" class="font-mono text-sm text-ink">
+        {installCmd}
+      </code>
+      <CopyButton
+        targetId="skill-page-install"
+        label="Copy"
+        ariaLabel={`Copy install command for ${entry.id}`}
+      />
+    </div>
+  </header>
+
+  <div class="grid gap-8 lg:grid-cols-[1.65fr_1fr]">
+    <article class="prose-ink rounded-xl border border-line bg-surface p-6 sm:p-8">
+      <Content />
+    </article>
+
+    <aside class="space-y-5">
+      <section class="rounded-xl border border-line bg-surface p-5 space-y-4">
+        <h2 class="font-display text-xl font-semibold text-ink">Gallery Cases</h2>
+        {relatedCases.length === 0 ? (
+          <p class="text-sm text-ash">No gallery cases linked yet.</p>
+        ) : (
+          <ul class="space-y-3">
+            {relatedCases.map((c) => (
+              <li>
+                <a
+                  href={`/cases/${c.id}`}
+                  class="block rounded-lg border border-line bg-canvas p-3.5 transition hover:border-bronze/60"
+                >
+                  <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-ash">
+                    <span>{c.data.aspectRatio}</span>
+                    <span class="capitalize">{c.data.shotType.replaceAll('-', ' ')}</span>
+                  </div>
+                  <p class="mt-1 font-display text-lg font-semibold text-ink">{c.data.title}</p>
+                  <p class="mt-1 line-clamp-2 text-xs text-ash">{c.data.summary}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </aside>
+  </div>
+</BaseLayout>

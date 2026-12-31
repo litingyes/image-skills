@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content'
+import CopyButton from '../components/CopyButton.astro'
+import GalleryFilter, { type GalleryCaseItem } from '../components/GalleryFilter'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { buildPaletteGradient, deriveAvifKey, deriveThumbKey, resolveMediaUrl } from '../lib/assets'
+
+const allCases = await getCollection('cases')
+const allSkills = await getCollection('skills')
+
+const galleryItems: GalleryCaseItem[] = allCases
+  .slice()
+  .sort((a, b) => a.id.localeCompare(b.id))
+  .map((entry) => ({
+    id: entry.id,
+    title: entry.data.title,
+    summary: entry.data.summary,
+    skill: entry.data.skill,
+    shotType: entry.data.shotType,
+    aspectRatio: entry.data.aspectRatio,
+    tags: entry.data.tags,
+    alt: entry.data.media.alt,
+    outputUrl: resolveMediaUrl(entry.data.media.outputKey),
+    thumbUrl: resolveMediaUrl(deriveThumbKey(entry.data.media.outputKey)),
+    avifUrl: resolveMediaUrl(deriveAvifKey(entry.data.media.outputKey)),
+    hasComparison: Boolean(entry.data.comparison),
+    paletteGradient: buildPaletteGradient(entry.data.media.palettePreview),
+    palettePreview: entry.data.media.palettePreview ?? ['#0d0d10', '#3a342c', '#c29b57', '#c93b2b'],
+  }))
+
+const skillNames = [...new Set(galleryItems.map((c) => c.skill))].sort()
+const shotTypes = [...new Set(galleryItems.map((c) => c.shotType))].sort()
+const tags = [...new Set(galleryItems.flatMap((c) => c.tags))].sort()
+---
+
+<BaseLayout title="image-skills — Scenario Agent Skills & Prompt Gallery">
+  <section class="mb-14 space-y-8 border-b border-line pb-12">
+    <div class="max-w-3xl space-y-5">
+      <p class="font-mono text-xs uppercase tracking-[0.22em] text-bronze">
+        Zero-Dependency Image Generation Skills
+      </p>
+      <h1 class="font-display text-4xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-6xl">
+        Sharp scenario skills. Universal prompts. Built for modern AI image generation.
+      </h1>
+      <p class="max-w-2xl text-base leading-relaxed text-ash sm:text-lg">
+        Fine-grained <code>SKILL.md</code> playbooks focused on specific visual deliverables —
+        starting with bold ink-painterly Guofeng epics and surgical reference-image extraction. No
+        model dialects, no tag soup, no empty buzzwords.
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface px-4 py-2.5">
+        <span class="font-mono text-xs text-crimson" aria-hidden="true">
+          $
+        </span>
+        <code id="hero-install-cmd" class="font-mono text-sm text-ink">
+          npx skills add litingyes/image-skills
+        </code>
+        <CopyButton
+          targetId="hero-install-cmd"
+          label="Copy"
+          ariaLabel="Copy npx install command for image-skills"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        {allSkills.map((skill) => (
+          <a
+            href={`/skills/${skill.id}`}
+            class="rounded-full border border-line bg-surface px-3.5 py-1.5 font-mono text-xs text-ink transition hover:border-crimson/70 hover:text-bronze"
+          >
+            {skill.data.name} &rarr;
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <GalleryFilter
+    client:load
+    cases={galleryItems}
+    skills={skillNames}
+    shotTypes={shotTypes}
+    tags={tags}
+  />
+</BaseLayout>

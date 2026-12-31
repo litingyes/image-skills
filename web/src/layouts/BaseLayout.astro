@@ -1,0 +1,206 @@
+---
+import '../styles/global.css'
+
+interface Props {
+  title: string
+  description?: string
+}
+
+const {
+  title,
+  description = 'Fine-grained scenario Agent Skills for modern AI image generation, paired with a curated universal prompt gallery.',
+} = Astro.props
+
+const pathname = Astro.url.pathname
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body class="antialiased selection:bg-crimson/35 selection:text-ink">
+    <header class="sticky top-0 z-30 border-b border-line/80 bg-canvas/85 backdrop-blur-md">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+        <a href="/" class="flex items-center gap-3 text-ink transition hover:text-bronze">
+          <span
+            class="inline-flex h-8 w-8 items-center justify-center rounded border border-crimson/60 bg-crimson/15 font-mono text-xs font-bold tracking-tight text-crimson"
+            aria-hidden="true"
+          >
+            IS
+          </span>
+          <span class="font-display text-lg font-semibold tracking-tight">image-skills</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-1 sm:gap-2">
+          <a
+            href="/"
+            class={`rounded-md px-3 py-1.5 text-sm transition ${
+              pathname === '/' || pathname.startsWith('/cases/')
+                ? 'bg-surface-elevated text-ink'
+                : 'text-ash hover:text-ink'
+            }`}
+          >
+            Gallery
+          </a>
+          <a
+            href="/skills"
+            class={`rounded-md px-3 py-1.5 text-sm transition ${
+              pathname.startsWith('/skills')
+                ? 'bg-surface-elevated text-ink'
+                : 'text-ash hover:text-ink'
+            }`}
+          >
+            Skills
+          </a>
+          <a
+            href="https://github.com/litingyes/image-skills"
+            target="_blank"
+            rel="noreferrer"
+            class="rounded-md border border-line px-3 py-1.5 text-sm text-ash transition hover:border-bronze/60 hover:text-ink"
+          >
+            GitHub
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
+      <slot />
+    </main>
+
+    <footer class="mt-20 border-t border-line/80">
+      <div class="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 text-sm text-ash sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <p>
+          <span class="text-ink">image-skills</span> — Zero-dependency Agent Skills &amp; universal
+          prompt gallery.
+        </p>
+        <p class="leading-relaxed">
+          Code &amp; Skills (<code>skills/</code>, <code>web/</code>):
+          <a
+            href="https://github.com/litingyes/image-skills/blob/release/LICENSE"
+            class="text-bronze underline underline-offset-4 hover:text-ink"
+          >
+            MIT
+          </a>
+          <span aria-hidden="true" class="mx-2 text-line">
+            |
+          </span>
+          Prompts &amp; Gallery Media:
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noreferrer"
+            class="text-bronze underline underline-offset-4 hover:text-ink"
+          >
+            CC BY 4.0
+          </a>
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      const timers = new WeakMap<Element, ReturnType<typeof setTimeout>>()
+      let lastMessage = ''
+
+      function report(button: Element, ok: boolean): void {
+        const tip = button.nextElementSibling
+        if (!(tip instanceof HTMLElement)) return
+        const existing = timers.get(button)
+        if (existing) clearTimeout(existing)
+
+        button.removeAttribute('data-copied')
+        button.removeAttribute('data-failed')
+
+        let message = ok ? 'Copied' : 'Copy failed'
+        if (message === lastMessage) message += '\u00A0'
+        lastMessage = message
+
+        tip.textContent = ''
+        if (button instanceof HTMLElement) void button.offsetWidth
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '')
+        requestAnimationFrame(() => {
+          tip.textContent = message
+        })
+
+        timers.set(
+          button,
+          setTimeout(() => {
+            button.removeAttribute('data-copied')
+            button.removeAttribute('data-failed')
+            tip.textContent = ''
+          }, 2000),
+        )
+      }
+
+      async function copyTarget(button: Element, target: Element): Promise<void> {
+        const text =
+          target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+            ? target.value
+            : (target as HTMLElement).innerText.trim()
+        if (!text) return
+        try {
+          await navigator.clipboard.writeText(text)
+          report(button, true)
+        } catch {
+          report(button, false)
+        }
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener(
+          'command',
+          (event: Event) => {
+            const cmdEvent = event as Event & {
+              command?: string
+              source?: Element | null
+              target?: EventTarget | null
+            }
+            if (
+              cmdEvent.command === '--copy' &&
+              cmdEvent.source &&
+              cmdEvent.target instanceof Element
+            ) {
+              void copyTarget(cmdEvent.source, cmdEvent.target)
+            }
+          },
+          true,
+        )
+      } else {
+        document.addEventListener('click', (event: MouseEvent) => {
+          if (event.defaultPrevented || !(event.target instanceof Element)) return
+          const button = event.target.closest('button[command="--copy"]')
+          if (!button) return
+          const targetId = button.getAttribute('commandfor')
+          if (!targetId) return
+          const target = document.getElementById(targetId)
+          if (target) void copyTarget(button, target)
+        })
+      }
+
+      // Light-dismiss fallback for browsers without native <dialog closedby="any">
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e: PointerEvent, dialog: HTMLDialogElement): boolean => {
+          const r = dialog.getBoundingClientRect()
+          return (
+            e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
+          )
+        }
+        for (const dialog of document.querySelectorAll<HTMLDialogElement>(
+          'dialog[closedby="any"]',
+        )) {
+          let pressedOutside = false
+          dialog.addEventListener('pointerdown', (e) => {
+            pressedOutside = outside(e, dialog)
+          })
+          dialog.addEventListener('pointerup', (e) => {
+            if (pressedOutside && outside(e, dialog)) dialog.close()
+          })
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,102 @@
+{
+  "guofeng-ink-epic": [
+    {
+      "query": "Draw a fierce Chu-Han era Chinese general close-up with bold ink brush contours, weathered bronze lamellar armor, and a blurred crimson ribbon flying across the foreground in 21:9.",
+      "should_trigger": true
+    },
+    {
+      "query": "I need an epic widescreen keyframe of a young Han strategist leaning over a wooden sand table spilling golden sand past tiny red command flags under a swirling storm sky.",
+      "should_trigger": true
+    },
+    {
+      "query": "Generate a sweeping frontier canyon illustration of an ancient Chinese archer leaping across dark cliffs at crimson sunset above charging cavalry silhouettes in heavy dust haze.",
+      "should_trigger": true
+    },
+    {
+      "query": "Can you compile a prompt for a wuxia swordsman duel in heavy dark painterly ink-line style, mostly obsidian and charcoal with sharp vermilion accents and zero glossy 3D look?",
+      "should_trigger": true
+    },
+    {
+      "query": "Refine this prompt for a Three Kingdoms vanguard rider so it stops looking like smooth plastic CG and brings back gritty hand-inked Chinese manhua brushwork.",
+      "should_trigger": true
+    },
+    {
+      "query": "Make a dramatic 16:9 mythological Chinese thunder warrior standing on a craggy ridge, oil-impasto dark teal clouds and fiery ember rim light, no text anywhere.",
+      "should_trigger": true
+    },
+    {
+      "query": "Create a soft pastel watercolor illustration of a sleepy fox reading under a willow tree for a children's bedtime storybook.",
+      "should_trigger": false
+    },
+    {
+      "query": "Design a clean minimalist Chinese festival poster with large golden brushed calligraphy title text and event dates centered in a grid.",
+      "should_trigger": false
+    },
+    {
+      "query": "Generate a cute flat cel-shaded Japanese anime magical girl sticker with bright sparkles and crisp uniform vector shading.",
+      "should_trigger": false
+    },
+    {
+      "query": "Write a photorealistic portrait prompt of a European medieval knight in shiny Gothic steel plate armor standing in a misty Scottish castle courtyard.",
+      "should_trigger": false
+    },
+    {
+      "query": "Here is an image I found online — extract just its painting style and color palette so I can apply it to a modern coffee shop scene.",
+      "should_trigger": false
+    },
+    {
+      "query": "Build an infographic diagram explaining ancient Han dynasty supply routes with labeled arrows, icons, and legend boxes.",
+      "should_trigger": false
+    }
+  ],
+  "image-reverse": [
+    {
+      "query": "I attached this illustration — reverse-engineer it into a clean universal natural-language prompt I can reuse directly.",
+      "should_trigger": true
+    },
+    {
+      "query": "Extract only the art style, brush texture, lighting mood, and palette from this reference image without bringing its warrior or horses into my prompt for a quiet snowy harbor.",
+      "should_trigger": true
+    },
+    {
+      "query": "Borrow just the dramatic low-angle foreshortened composition and depth planes from the attached frame, then swap the subject to a futuristic mechanic holding a glowing wrench.",
+      "should_trigger": true
+    },
+    {
+      "query": "Here is the original reference and my latest generated attempt. The pose and clouds match nicely, so lock those and give me a minimal patch to fix the overly glossy plastic shading and red color spill.",
+      "should_trigger": true
+    },
+    {
+      "query": "Break down this photo into decoupled subject, camera, medium, lighting, and color tracks so I can inspect why my recreations keep drifting.",
+      "should_trigger": true
+    },
+    {
+      "query": "Analyze the lighting ratio and rim separation in this painting and write a style-only prompt with an [INSERT SUBJECT] slot.",
+      "should_trigger": true
+    },
+    {
+      "query": "Create a brand-new epic prompt from scratch of a Chinese frontier archer leaping over a canyon at dusk (no reference image attached).",
+      "should_trigger": false
+    },
+    {
+      "query": "Run OCR on this scanned receipt image and extract the line items and total amount into a CSV table.",
+      "should_trigger": false
+    },
+    {
+      "query": "Count how many cars are parked in the attached overhead parking lot photo and return the number as JSON.",
+      "should_trigger": false
+    },
+    {
+      "query": "Convert this dashboard screenshot into Tailwind CSS and React components matching the spacing and card layout.",
+      "should_trigger": false
+    },
+    {
+      "query": "Summarize the key takeaways from this photographed book page and translate the quote into English.",
+      "should_trigger": false
+    },
+    {
+      "query": "Help me design a fresh 21:9 ink-painterly duel between two wuxia masters on a bamboo bridge using our epic historical style rules.",
+      "should_trigger": false
+    }
+  ]
+}
