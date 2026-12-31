@@ -3,7 +3,7 @@ title: Sand-Table Strategist
 summary: Low wide-angle foreshortening placing a calm young strategist behind a foreground fist spilling sunlit golden sand over miniature red command flags.
 skill: guofeng-ink-epic
 shotType: foreshortened-wide
-aspectRatio: '21:9'
+aspectRatio: '16:9'
 tags:
   - tactical-foreshortened
   - wide-angle
@@ -21,7 +21,10 @@ vetoNotes:
   - Ensure armor reads as laced dark iron lamellar rather than shiny European plate or sci-fi paneling.
   - Confirm full-bleed canvas edge to edge with zero corner text, zero watermarks, and zero letterbox bars.
 media:
-  status: pending
+  status: ready
+  outputKey: cases/sand-table-strategist/output.webp
+  width: 1344
+  height: 756
   alt: Dramatic wide-angle ink-and-impasto illustration of a young ancient Chinese strategist spilling golden sand over a miniature battlefield map
   palettePreview:
     - '#11161d'

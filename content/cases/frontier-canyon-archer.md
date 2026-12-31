@@ -3,7 +3,7 @@ title: Frontier Canyon Archer
 summary: Sweeping panoramic dusk vista pitting a lone airborne archer silhouette against monumental dark canyon walls and mist-veiled charging cavalry below.
 skill: guofeng-ink-epic
 shotType: sweeping-vista
-aspectRatio: '21:9'
+aspectRatio: '16:9'
 tags:
   - frontier-vista
   - panorama
@@ -21,7 +21,10 @@ vetoNotes:
   - Reject renders that flood the entire canyon walls with neon red instead of holding charcoal/slate shadow masses.
   - Confirm pure full-bleed horizon and edges with zero text, zero calligraphy, zero stamps, and zero letterbox bars.
 media:
-  status: pending
+  status: ready
+  outputKey: cases/frontier-canyon-archer/output.webp
+  width: 1344
+  height: 756
   alt: Panoramic epic ink-and-impasto painting of an armored archer leaping across a dark canyon at crimson sunset above charging cavalry
   palettePreview:
     - '#0e1d22'
