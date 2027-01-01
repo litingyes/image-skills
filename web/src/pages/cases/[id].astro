@@ -5,37 +5,59 @@ import CopyButton from '../../components/CopyButton.astro'
 import LightboxDialog from '../../components/LightboxDialog.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import {
-  aspectRatioToCss,
   buildPaletteGradient,
   deriveAvifKey,
+  resolveAspectRatio,
   resolveMediaUrl,
 } from '../../lib/assets'
 
 export async function getStaticPaths() {
   const cases = await getCollection('cases')
-  return cases.map((entry) => ({
-    params: { id: entry.id },
-    props: { entry },
-  }))
+  return cases.map((entry) => {
+    const refSource = entry.data.media.referenceKey
+      ? cases.find((other) => other.data.media.outputKey === entry.data.media.referenceKey)
+      : undefined
+    const referenceMedia = {
+      width:
+        entry.data.media.referenceWidth ?? refSource?.data.media.width ?? entry.data.media.width,
+      height:
+        entry.data.media.referenceHeight ?? refSource?.data.media.height ?? entry.data.media.height,
+      aspectRatio: refSource?.data.aspectRatio ?? entry.data.aspectRatio,
+    }
+    return {
+      params: { id: entry.id },
+      props: { entry, referenceMedia },
+    }
+  })
 }
 
-const { entry } = Astro.props
+const { entry, referenceMedia } = Astro.props
 const { Content } = await render(entry)
 const { data } = entry
 
 const outputUrl = resolveMediaUrl(data.media.outputKey)
 const outputAvifUrl = resolveMediaUrl(deriveAvifKey(data.media.outputKey))
 const referenceUrl = resolveMediaUrl(data.media.referenceKey)
+const referenceAvifUrl = resolveMediaUrl(deriveAvifKey(data.media.referenceKey))
 const showSlider = Boolean(outputUrl && referenceUrl)
 const paletteGradient = buildPaletteGradient(data.media.palettePreview)
 const palettePreview = data.media.palettePreview ?? ['#171715', '#2a2a27', '#5d5d57', '#9c9c94']
 const uploadHint = `pnpm asset:upload path/to/image.png --case ${entry.id}`
 const skillInstallCmd = `npx skills add litingyes/image-skills --skill ${data.skill}`
 const lightboxId = `lightbox-${entry.id}`
-
-const ratioParts = data.aspectRatio.split(':').map((n) => Number(n.trim()))
-const isPortrait =
-  ratioParts.length === 2 && ratioParts[0] > 0 && ratioParts[1] > 0 && ratioParts[0] < ratioParts[1]
+const mediaRatio = resolveAspectRatio({
+  width: data.media.width,
+  height: data.media.height,
+  aspectRatio: data.aspectRatio,
+})
+const referenceRatio = resolveAspectRatio(referenceMedia)
+const hasRatioMismatch =
+  showSlider &&
+  Math.abs(referenceRatio.ratio - mediaRatio.ratio) /
+    Math.max(referenceRatio.ratio, mediaRatio.ratio) >
+    0.05
+const useSplitLayout = !hasRatioMismatch && mediaRatio.ratio <= 1.15
+const isWideStage = mediaRatio.ratio >= 1.6
 
 function padIndex(n: number): string {
   return String(n + 1).padStart(2, '0')
@@ -45,7 +67,7 @@ function padIndex(n: number): string {
 <BaseLayout title={`${data.title} — image-skills`} description={data.summary}>
   <nav
     aria-label="Breadcrumb"
-    class="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs text-muted"
+    class="mb-5 flex flex-wrap items-center gap-2 font-mono text-xs text-muted"
   >
     <a href="/" class="transition-colors hover:text-ink">
       Gallery
@@ -58,270 +80,593 @@ function padIndex(n: number): string {
     <span class="text-ink">{entry.id}</span>
   </nav>
 
-  <header class="mb-8 space-y-4">
-    <h1 class="font-display text-[clamp(2rem,4vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink text-balance">
-      {data.title}
-    </h1>
+  {useSplitLayout ? (
+    <div class="case-split-layout" style={{ '--stage-ratio': String(mediaRatio.ratio) }}>
+      <header class="case-split-header space-y-4">
+        <h1 class="font-display text-[clamp(2rem,3.6vw,2.85rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink text-balance">
+          {data.title}
+        </h1>
+        <p class="max-w-2xl text-[1.03125rem] leading-relaxed text-muted">{data.summary}</p>
+        <div class="filter-pills pt-0.5">
+          <a
+            href={`/skills/${data.skill}`}
+            class="pill-control rounded-full bg-ink px-3.5 py-1.5 font-mono text-xs font-medium text-ink-inverse transition-opacity hover:opacity-85"
+          >
+            {data.skill}
+          </a>
+          <span class="rounded-full bg-surface px-3.5 py-1.5 text-xs font-medium capitalize text-muted">
+            {data.shotType.replaceAll('-', ' ')}
+          </span>
+          <span class="rounded-full bg-surface px-3.5 py-1.5 font-mono text-xs text-muted">
+            {data.aspectRatio}
+          </span>
+        </div>
+      </header>
 
-    <p class="max-w-3xl text-[1.03125rem] leading-relaxed text-muted">{data.summary}</p>
-
-    <div class="filter-pills pt-1">
-      <a
-        href={`/skills/${data.skill}`}
-        class="pill-control rounded-full bg-ink px-3.5 py-1.5 font-mono text-xs font-medium text-ink-inverse transition-opacity hover:opacity-85"
-      >
-        {data.skill}
-      </a>
-      <span class="rounded-full bg-surface px-3.5 py-1.5 text-xs font-medium capitalize text-muted">
-        {data.shotType.replaceAll('-', ' ')}
-      </span>
-      <span class="rounded-full bg-surface px-3.5 py-1.5 font-mono text-xs text-muted">
-        {data.aspectRatio}
-      </span>
-    </div>
-  </header>
-
-  <section class="mb-10">
-    {showSlider && outputUrl && referenceUrl ? (
-      <ComparisonSlider
-        client:load
-        referenceUrl={referenceUrl}
-        referenceAlt={`Reference image for ${data.title}`}
-        outputUrl={outputUrl}
-        outputAlt={data.media.alt}
-        aspectRatio={data.aspectRatio}
-        referenceLabel={data.media.referenceLabel}
-        outputLabel={data.media.outputLabel}
-      />
-    ) : outputUrl ? (
-      <div class={isPortrait ? 'mx-auto max-w-2xl space-y-3' : 'space-y-3'}>
-        <div
-          class="overflow-hidden rounded-[12px] bg-surface"
-          style={{ aspectRatio: aspectRatioToCss(data.aspectRatio) }}
-        >
-          <picture>
-            {outputAvifUrl && <source srcset={outputAvifUrl} type="image/avif" />}
-            <img
-              src={outputUrl}
+      <section class="case-split-media" aria-label="Case showcase media">
+        {showSlider && outputUrl && referenceUrl ? (
+          <ComparisonSlider
+            client:load
+            referenceUrl={referenceUrl}
+            referenceAvifUrl={referenceAvifUrl}
+            referenceAlt={`Reference image for ${data.title}`}
+            referenceAspectCss={referenceRatio.css}
+            referenceRatio={referenceRatio.ratio}
+            referenceWidth={referenceMedia.width}
+            referenceHeight={referenceMedia.height}
+            referenceAspectLabel={referenceMedia.aspectRatio}
+            outputUrl={outputUrl}
+            outputAvifUrl={outputAvifUrl}
+            outputAlt={data.media.alt}
+            aspectCss={mediaRatio.css}
+            ratio={mediaRatio.ratio}
+            width={data.media.width}
+            height={data.media.height}
+            outputAspectLabel={data.aspectRatio}
+            referenceLabel={data.media.referenceLabel}
+            outputLabel={data.media.outputLabel}
+          />
+        ) : outputUrl ? (
+          <div class="case-stage space-y-3" style={{ '--stage-ratio': String(mediaRatio.ratio) }}>
+            <div
+              class="overflow-clip rounded-[12px] bg-surface"
+              style={{ aspectRatio: mediaRatio.css }}
+            >
+              <picture>
+                {outputAvifUrl && <source srcset={outputAvifUrl} type="image/avif" />}
+                <img
+                  src={outputUrl}
+                  alt={data.media.alt}
+                  fetchpriority="high"
+                  width={data.media.width}
+                  height={data.media.height}
+                  class="block h-full w-full object-cover"
+                />
+              </picture>
+            </div>
+            <div class="flex justify-end">
+              <button
+                type="button"
+                id={`open-${lightboxId}`}
+                command="show-modal"
+                commandfor={lightboxId}
+                class="pill-control inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-surface px-4 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-ink hover:text-ink-inverse"
+              >
+                <svg
+                  class="h-3.5 w-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m15 3 6 6"></path>
+                  <path d="M9 21 3 15"></path>
+                  <path d="M21 3v6h-6"></path>
+                  <path d="M3 21v-6h6"></path>
+                </svg>
+                <span>Inspect full frame</span>
+              </button>
+            </div>
+            <LightboxDialog
+              id={lightboxId}
+              title={data.title}
+              imageUrl={outputUrl}
+              avifUrl={outputAvifUrl}
               alt={data.media.alt}
-              fetchpriority="high"
               width={data.media.width}
               height={data.media.height}
-              class="h-full w-full object-cover"
             />
-          </picture>
-        </div>
-        <div class="flex justify-end">
-          <button
-            type="button"
-            id={`open-${lightboxId}`}
-            command="show-modal"
-            commandfor={lightboxId}
-            class="pill-control inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-surface px-4 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-ink hover:text-ink-inverse"
+          </div>
+        ) : (
+          <div class="case-stage" style={{ '--stage-ratio': String(mediaRatio.ratio) }}>
+            <div
+              class="flex w-full flex-col justify-between gap-6 rounded-[12px] p-6 sm:p-8"
+              style={{
+                aspectRatio: mediaRatio.css,
+                backgroundImage: paletteGradient,
+              }}
+            >
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <span class="rounded-full bg-black/65 px-3 py-1 font-mono text-xs text-white">
+                  Media pending upload to Cloudflare R2
+                </span>
+                <div class="flex flex-wrap items-center gap-2" aria-label="Target palette swatches">
+                  {palettePreview.map((hex) => (
+                    <span class="flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 font-mono text-[11px] text-white">
+                      <span
+                        class="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: hex }}
+                      ></span>
+                      {hex}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div class="max-w-2xl space-y-2 rounded-xl bg-black/75 p-4 text-white backdrop-blur-sm">
+                <p class="text-xs text-white/75">
+                  Upload the rendered image to bucket <code>image-skills</code> and set{' '}
+                  <code>media.status: ready</code>:
+                </p>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <code id="case-upload-cmd" class="font-mono text-xs text-white sm:text-sm">
+                    {uploadHint}
+                  </code>
+                  <CopyButton
+                    targetId="case-upload-cmd"
+                    label="Copy"
+                    ariaLabel="Copy R2 asset upload command"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <div class="case-split-body space-y-6">
+        <section class="rounded-2xl bg-surface p-6 sm:p-7">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-display text-2xl font-medium tracking-[-0.02em] text-ink">
+              Universal Compiled Prompt
+            </h2>
+            <CopyButton
+              targetId="compiled-prompt-text"
+              label="Copy prompt"
+              ariaLabel={`Copy prompt for ${data.title}`}
+            />
+          </div>
+          <p
+            id="compiled-prompt-text"
+            class="whitespace-pre-wrap rounded-xl bg-canvas p-5 font-mono text-[0.84375rem] leading-[1.7] text-ink"
           >
-            <svg
-              class="h-3.5 w-3.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m15 3 6 6"></path>
-              <path d="M9 21 3 15"></path>
-              <path d="M21 3v6h-6"></path>
-              <path d="M3 21v-6h6"></path>
-            </svg>
-            <span>Inspect full frame</span>
-          </button>
-        </div>
-        <LightboxDialog
-          id={lightboxId}
-          title={data.title}
-          imageUrl={outputUrl}
-          alt={data.media.alt}
-        />
-      </div>
-    ) : (
-      <div
-        class="flex w-full flex-col justify-between gap-6 rounded-[12px] p-6 sm:p-8"
-        style={{
-          aspectRatio: aspectRatioToCss(data.aspectRatio),
-          backgroundImage: paletteGradient,
-        }}
-      >
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <span class="rounded-full bg-black/65 px-3 py-1 font-mono text-xs text-white">
-            Media pending upload to Cloudflare R2
-          </span>
-          <div class="flex flex-wrap items-center gap-2" aria-label="Target palette swatches">
-            {palettePreview.map((hex) => (
-              <span class="flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 font-mono text-[11px] text-white">
-                <span class="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: hex }}></span>
-                {hex}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div class="max-w-2xl space-y-2 rounded-xl bg-black/75 p-4 text-white backdrop-blur-sm">
-          <p class="text-xs text-white/75">
-            Upload the rendered image to bucket <code>image-skills</code> and set{' '}
-            <code>media.status: ready</code>:
+            {data.prompt}
           </p>
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <code id="case-upload-cmd" class="font-mono text-xs text-white sm:text-sm">
-              {uploadHint}
-            </code>
-            <CopyButton
-              targetId="case-upload-cmd"
-              label="Copy"
-              ariaLabel="Copy R2 asset upload command"
-            />
-          </div>
-        </div>
-      </div>
-    )}
-  </section>
-
-  <div class="grid gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-10">
-    <div class="space-y-8">
-      <section class="rounded-2xl bg-surface p-6 sm:p-7">
-        <div class="mb-4 flex items-center justify-between gap-3">
-          <h2 class="font-display text-2xl font-medium tracking-[-0.02em] text-ink">
-            Universal Compiled Prompt
-          </h2>
-          <CopyButton
-            targetId="compiled-prompt-text"
-            label="Copy prompt"
-            ariaLabel={`Copy prompt for ${data.title}`}
-          />
-        </div>
-        <p
-          id="compiled-prompt-text"
-          class="whitespace-pre-wrap rounded-xl bg-canvas p-5 font-mono text-[0.84375rem] leading-[1.7] text-ink"
-        >
-          {data.prompt}
-        </p>
-      </section>
-
-      <article class="prose-gallery rounded-2xl bg-surface p-6 sm:p-8">
-        <Content />
-      </article>
-    </div>
-
-    <aside class="space-y-6">
-      <section class="space-y-3.5 rounded-2xl bg-surface p-6">
-        <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
-          Install This Skill
-        </h2>
-        <p class="text-sm leading-relaxed text-muted">
-          Self-contained skill directory with curated examples and veto checks bundled.
-        </p>
-        <div class="space-y-3 rounded-xl bg-canvas p-3.5">
-          <code id="case-skill-install" class="block break-all font-mono text-xs text-ink">
-            {skillInstallCmd}
-          </code>
-          <div class="flex items-center justify-between gap-2">
-            <a
-              href={`/skills/${data.skill}`}
-              class="inline-flex items-center gap-1 text-xs font-medium text-ink underline decoration-hairline underline-offset-4 transition-colors hover:decoration-ink"
-            >
-              <span>Read SKILL.md</span>
-              <svg
-                class="h-3 w-3"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14"></path>
-                <path d="m12 5 7 7-7 7"></path>
-              </svg>
-            </a>
-            <CopyButton
-              targetId="case-skill-install"
-              label="Copy"
-              ariaLabel={`Copy install command for ${data.skill}`}
-            />
-          </div>
-        </div>
-      </section>
-
-      <section class="space-y-3.5 rounded-2xl bg-surface p-6">
-        <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
-          Prompt Breakdown
-        </h2>
-        <ol class="space-y-3 text-sm leading-relaxed text-ink">
-          {data.breakdown.map((item, idx) => (
-            <li class="flex gap-3">
-              <span class="mt-0.5 shrink-0 font-mono text-xs text-muted">{padIndex(idx)}</span>
-              <span>{item}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="space-y-3.5 rounded-2xl bg-surface p-6">
-        <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
-          Veto Audit Checks
-        </h2>
-        <ul class="space-y-3 text-sm leading-relaxed text-ink">
-          {data.vetoNotes.map((item) => (
-            <li class="flex gap-2.5">
-              <svg
-                class="mt-1 h-4 w-4 shrink-0 text-status-ok"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M20 6 9 17l-5-5"></path>
-              </svg>
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {data.media.palettePreview && data.media.palettePreview.length > 0 && (
-        <section class="space-y-3 rounded-2xl bg-surface p-6">
-          <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">Palette</h2>
-          <div class="grid grid-cols-2 gap-2">
-            {data.media.palettePreview.map((hex) => (
-              <span class="flex items-center gap-2 rounded-lg bg-canvas px-2.5 py-2 font-mono text-xs text-ink">
-                <span
-                  class="h-3.5 w-3.5 shrink-0 rounded-full border border-hairline"
-                  style={{ backgroundColor: hex }}
-                ></span>
-                {hex}
-              </span>
-            ))}
-          </div>
         </section>
-      )}
 
-      <section class="space-y-3 rounded-2xl bg-surface p-6">
-        <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">Tags</h2>
-        <div class="filter-pills">
-          {data.tags.map((tag) => (
-            <span class="rounded-full bg-canvas px-3 py-1 text-xs text-muted">#{tag}</span>
-          ))}
+        <div class="grid gap-6 xl:grid-cols-2">
+          <section class="space-y-3.5 rounded-2xl bg-surface p-6">
+            <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
+              Prompt Breakdown
+            </h2>
+            <ol class="space-y-3 text-sm leading-relaxed text-ink">
+              {data.breakdown.map((item, idx) => (
+                <li class="flex gap-3">
+                  <span class="mt-0.5 shrink-0 font-mono text-xs text-muted">{padIndex(idx)}</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section class="space-y-3.5 rounded-2xl bg-surface p-6">
+            <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
+              Veto Audit Checks
+            </h2>
+            <ul class="space-y-3 text-sm leading-relaxed text-ink">
+              {data.vetoNotes.map((item) => (
+                <li class="flex gap-2.5">
+                  <svg
+                    class="mt-1 h-4 w-4 shrink-0 text-status-ok"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path>
+                  </svg>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
+
+        <div class="grid gap-6 xl:grid-cols-2">
+          <section class="space-y-3.5 rounded-2xl bg-surface p-6">
+            <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
+              Install This Skill
+            </h2>
+            <p class="text-sm leading-relaxed text-muted">
+              Self-contained skill directory with curated examples and veto checks bundled.
+            </p>
+            <div class="space-y-3 rounded-xl bg-canvas p-3.5">
+              <code
+                id="case-skill-install"
+                class="block wrap-break-word font-mono text-xs text-ink"
+              >
+                {skillInstallCmd}
+              </code>
+              <div class="flex items-center justify-between gap-2">
+                <a
+                  href={`/skills/${data.skill}`}
+                  class="inline-flex items-center gap-1 text-xs font-medium text-ink underline decoration-hairline underline-offset-4 transition-colors hover:decoration-ink"
+                >
+                  <span>Read SKILL.md</span>
+                  <svg
+                    class="h-3 w-3"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </a>
+                <CopyButton
+                  targetId="case-skill-install"
+                  label="Copy"
+                  ariaLabel={`Copy install command for ${data.skill}`}
+                />
+              </div>
+            </div>
+          </section>
+
+          <div class="space-y-6">
+            {data.media.palettePreview && data.media.palettePreview.length > 0 && (
+              <section class="space-y-3 rounded-2xl bg-surface p-6">
+                <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
+                  Palette
+                </h2>
+                <div class="grid grid-cols-2 gap-2">
+                  {data.media.palettePreview.map((hex) => (
+                    <span class="flex items-center gap-2 rounded-lg bg-canvas px-2.5 py-2 font-mono text-xs text-ink">
+                      <span
+                        class="h-3.5 w-3.5 shrink-0 rounded-full border border-hairline"
+                        style={{ backgroundColor: hex }}
+                      ></span>
+                      {hex}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <section class="space-y-3 rounded-2xl bg-surface p-6">
+              <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">Tags</h2>
+              <div class="filter-pills">
+                {data.tags.map((tag) => (
+                  <span class="rounded-full bg-canvas px-3 py-1 text-xs text-muted">#{tag}</span>
+                ))}
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <article class="prose-gallery rounded-2xl bg-surface p-6 sm:p-8">
+          <Content />
+        </article>
+      </div>
+    </div>
+  ) : (
+    <>
+      <header class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+        <div class="max-w-3xl space-y-3">
+          <h1 class="font-display text-[clamp(2rem,4vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink text-balance">
+            {data.title}
+          </h1>
+          <p class="text-[1.03125rem] leading-relaxed text-muted">{data.summary}</p>
+        </div>
+
+        <div class="filter-pills shrink-0 lg:justify-end">
+          <a
+            href={`/skills/${data.skill}`}
+            class="pill-control rounded-full bg-ink px-3.5 py-1.5 font-mono text-xs font-medium text-ink-inverse transition-opacity hover:opacity-85"
+          >
+            {data.skill}
+          </a>
+          <span class="rounded-full bg-surface px-3.5 py-1.5 text-xs font-medium capitalize text-muted">
+            {data.shotType.replaceAll('-', ' ')}
+          </span>
+          <span class="rounded-full bg-surface px-3.5 py-1.5 font-mono text-xs text-muted">
+            {data.aspectRatio}
+          </span>
+        </div>
+      </header>
+
+      <section class="mb-10">
+        {showSlider && outputUrl && referenceUrl ? (
+          <ComparisonSlider
+            client:load
+            referenceUrl={referenceUrl}
+            referenceAvifUrl={referenceAvifUrl}
+            referenceAlt={`Reference image for ${data.title}`}
+            referenceAspectCss={referenceRatio.css}
+            referenceRatio={referenceRatio.ratio}
+            referenceWidth={referenceMedia.width}
+            referenceHeight={referenceMedia.height}
+            referenceAspectLabel={referenceMedia.aspectRatio}
+            outputUrl={outputUrl}
+            outputAvifUrl={outputAvifUrl}
+            outputAlt={data.media.alt}
+            aspectCss={mediaRatio.css}
+            ratio={mediaRatio.ratio}
+            width={data.media.width}
+            height={data.media.height}
+            outputAspectLabel={data.aspectRatio}
+            referenceLabel={data.media.referenceLabel}
+            outputLabel={data.media.outputLabel}
+          />
+        ) : outputUrl ? (
+          <div
+            class="case-stage space-y-3"
+            data-wide={isWideStage ? 'true' : undefined}
+            style={{ '--stage-ratio': String(mediaRatio.ratio) }}
+          >
+            <div
+              class="overflow-clip rounded-[12px] bg-surface"
+              style={{ aspectRatio: mediaRatio.css }}
+            >
+              <picture>
+                {outputAvifUrl && <source srcset={outputAvifUrl} type="image/avif" />}
+                <img
+                  src={outputUrl}
+                  alt={data.media.alt}
+                  fetchpriority="high"
+                  width={data.media.width}
+                  height={data.media.height}
+                  class="block h-full w-full object-cover"
+                />
+              </picture>
+            </div>
+            <div class="flex justify-end">
+              <button
+                type="button"
+                id={`open-${lightboxId}`}
+                command="show-modal"
+                commandfor={lightboxId}
+                class="pill-control inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-surface px-4 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-ink hover:text-ink-inverse"
+              >
+                <svg
+                  class="h-3.5 w-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m15 3 6 6"></path>
+                  <path d="M9 21 3 15"></path>
+                  <path d="M21 3v6h-6"></path>
+                  <path d="M3 21v-6h6"></path>
+                </svg>
+                <span>Inspect full frame</span>
+              </button>
+            </div>
+            <LightboxDialog
+              id={lightboxId}
+              title={data.title}
+              imageUrl={outputUrl}
+              avifUrl={outputAvifUrl}
+              alt={data.media.alt}
+              width={data.media.width}
+              height={data.media.height}
+            />
+          </div>
+        ) : (
+          <div
+            class="case-stage"
+            data-wide={isWideStage ? 'true' : undefined}
+            style={{ '--stage-ratio': String(mediaRatio.ratio) }}
+          >
+            <div
+              class="flex w-full flex-col justify-between gap-6 rounded-[12px] p-6 sm:p-8"
+              style={{
+                aspectRatio: mediaRatio.css,
+                backgroundImage: paletteGradient,
+              }}
+            >
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <span class="rounded-full bg-black/65 px-3 py-1 font-mono text-xs text-white">
+                  Media pending upload to Cloudflare R2
+                </span>
+                <div class="flex flex-wrap items-center gap-2" aria-label="Target palette swatches">
+                  {palettePreview.map((hex) => (
+                    <span class="flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 font-mono text-[11px] text-white">
+                      <span
+                        class="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: hex }}
+                      ></span>
+                      {hex}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div class="max-w-2xl space-y-2 rounded-xl bg-black/75 p-4 text-white backdrop-blur-sm">
+                <p class="text-xs text-white/75">
+                  Upload the rendered image to bucket <code>image-skills</code> and set{' '}
+                  <code>media.status: ready</code>:
+                </p>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <code id="case-upload-cmd" class="font-mono text-xs text-white sm:text-sm">
+                    {uploadHint}
+                  </code>
+                  <CopyButton
+                    targetId="case-upload-cmd"
+                    label="Copy"
+                    ariaLabel="Copy R2 asset upload command"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
-    </aside>
-  </div>
+
+      <div class="grid gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-10">
+        <div class="space-y-8">
+          <section class="rounded-2xl bg-surface p-6 sm:p-7">
+            <div class="mb-4 flex items-center justify-between gap-3">
+              <h2 class="font-display text-2xl font-medium tracking-[-0.02em] text-ink">
+                Universal Compiled Prompt
+              </h2>
+              <CopyButton
+                targetId="compiled-prompt-text"
+                label="Copy prompt"
+                ariaLabel={`Copy prompt for ${data.title}`}
+              />
+            </div>
+            <p
+              id="compiled-prompt-text"
+              class="whitespace-pre-wrap rounded-xl bg-canvas p-5 font-mono text-[0.84375rem] leading-[1.7] text-ink"
+            >
+              {data.prompt}
+            </p>
+          </section>
+
+          <article class="prose-gallery rounded-2xl bg-surface p-6 sm:p-8">
+            <Content />
+          </article>
+        </div>
+
+        <aside class="space-y-6">
+          <section class="space-y-3.5 rounded-2xl bg-surface p-6">
+            <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
+              Install This Skill
+            </h2>
+            <p class="text-sm leading-relaxed text-muted">
+              Self-contained skill directory with curated examples and veto checks bundled.
+            </p>
+            <div class="space-y-3 rounded-xl bg-canvas p-3.5">
+              <code
+                id="case-skill-install"
+                class="block wrap-break-word font-mono text-xs text-ink"
+              >
+                {skillInstallCmd}
+              </code>
+              <div class="flex items-center justify-between gap-2">
+                <a
+                  href={`/skills/${data.skill}`}
+                  class="inline-flex items-center gap-1 text-xs font-medium text-ink underline decoration-hairline underline-offset-4 transition-colors hover:decoration-ink"
+                >
+                  <span>Read SKILL.md</span>
+                  <svg
+                    class="h-3 w-3"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </a>
+                <CopyButton
+                  targetId="case-skill-install"
+                  label="Copy"
+                  ariaLabel={`Copy install command for ${data.skill}`}
+                />
+              </div>
+            </div>
+          </section>
+
+          <section class="space-y-3.5 rounded-2xl bg-surface p-6">
+            <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
+              Prompt Breakdown
+            </h2>
+            <ol class="space-y-3 text-sm leading-relaxed text-ink">
+              {data.breakdown.map((item, idx) => (
+                <li class="flex gap-3">
+                  <span class="mt-0.5 shrink-0 font-mono text-xs text-muted">{padIndex(idx)}</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section class="space-y-3.5 rounded-2xl bg-surface p-6">
+            <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
+              Veto Audit Checks
+            </h2>
+            <ul class="space-y-3 text-sm leading-relaxed text-ink">
+              {data.vetoNotes.map((item) => (
+                <li class="flex gap-2.5">
+                  <svg
+                    class="mt-1 h-4 w-4 shrink-0 text-status-ok"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path>
+                  </svg>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {data.media.palettePreview && data.media.palettePreview.length > 0 && (
+            <section class="space-y-3 rounded-2xl bg-surface p-6">
+              <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">Palette</h2>
+              <div class="grid grid-cols-2 gap-2">
+                {data.media.palettePreview.map((hex) => (
+                  <span class="flex items-center gap-2 rounded-lg bg-canvas px-2.5 py-2 font-mono text-xs text-ink">
+                    <span
+                      class="h-3.5 w-3.5 shrink-0 rounded-full border border-hairline"
+                      style={{ backgroundColor: hex }}
+                    ></span>
+                    {hex}
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section class="space-y-3 rounded-2xl bg-surface p-6">
+            <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">Tags</h2>
+            <div class="filter-pills">
+              {data.tags.map((tag) => (
+                <span class="rounded-full bg-canvas px-3 py-1 text-xs text-muted">#{tag}</span>
+              ))}
+            </div>
+          </section>
+        </aside>
+      </div>
+    </>
+  )}
 </BaseLayout>
 
-{outputUrl && (
+{outputUrl && !showSlider && (
   <script is:inline define:vars={{ lightboxId }}>
     if (!('commandForElement' in HTMLButtonElement.prototype)) {
       const btn = document.getElementById(`open-${lightboxId}`)

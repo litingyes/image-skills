@@ -3,7 +3,14 @@ import { getCollection } from 'astro:content'
 import CopyButton from '../components/CopyButton.astro'
 import GalleryFilter, { type GalleryCaseItem } from '../components/GalleryFilter'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import { buildPaletteGradient, deriveAvifKey, deriveThumbKey, resolveMediaUrl } from '../lib/assets'
+import {
+  buildPaletteGradient,
+  deriveAvifKey,
+  deriveThumbKey,
+  deriveThumbWidth,
+  resolveAspectRatio,
+  resolveMediaUrl,
+} from '../lib/assets'
 
 const allCases = await getCollection('cases')
 const allSkills = (await getCollection('skills')).sort((a, b) => a.id.localeCompare(b.id))
@@ -21,10 +28,16 @@ const focalByShot: Record<string, string> = {
 const showcaseOrder = [
   'ink-epic-style-transfer',
   'frontier-canyon-archer',
+  'ming-crimson-wall-jinyiwei',
+  'song-celadon-veranda-portrait',
   'woodblock-ukiyo-espresso-bar',
   'crimson-vanguard-closeup',
+  'ming-glazed-eaves-bluestone-street',
+  'song-rain-eaves-canal-alley',
   'gouache-storybook-orbital-greenhouse',
   'bamboo-bridge-duel',
+  'ming-huanghuali-scholar-hall',
+  'song-whisked-tea-study',
   'sand-table-strategist',
   'blind-blade-monsoon-inn',
 ]
@@ -40,24 +53,42 @@ const galleryItems: GalleryCaseItem[] = allCases
     const rankDiff = rankCase(a.id) - rankCase(b.id)
     return rankDiff !== 0 ? rankDiff : a.id.localeCompare(b.id)
   })
-  .map((entry) => ({
-    id: entry.id,
-    title: entry.data.title,
-    summary: entry.data.summary,
-    skill: entry.data.skill,
-    shotType: entry.data.shotType,
-    aspectRatio: entry.data.aspectRatio,
-    tags: entry.data.tags,
-    alt: entry.data.media.alt,
-    focalPosition: focalByShot[entry.data.shotType] ?? 'center',
-    outputUrl: resolveMediaUrl(entry.data.media.outputKey),
-    thumbUrl: resolveMediaUrl(deriveThumbKey(entry.data.media.outputKey)),
-    avifUrl: resolveMediaUrl(deriveAvifKey(entry.data.media.outputKey)),
-    hasComparison: Boolean(entry.data.media.referenceKey),
-    comparisonBadge: entry.data.media.referenceKey ? 'Style Compare' : null,
-    paletteGradient: buildPaletteGradient(entry.data.media.palettePreview),
-    palettePreview: entry.data.media.palettePreview ?? ['#171715', '#2a2a27', '#5d5d57', '#9c9c94'],
-  }))
+  .map((entry) => {
+    const resolved = resolveAspectRatio({
+      width: entry.data.media.width,
+      height: entry.data.media.height,
+      aspectRatio: entry.data.aspectRatio,
+    })
+    return {
+      id: entry.id,
+      title: entry.data.title,
+      summary: entry.data.summary,
+      skill: entry.data.skill,
+      shotType: entry.data.shotType,
+      aspectRatio: entry.data.aspectRatio,
+      width: entry.data.media.width,
+      height: entry.data.media.height,
+      thumbWidth: deriveThumbWidth(entry.data.media.width, entry.data.media.height),
+      ratio: resolved.ratio,
+      aspectCss: resolved.css,
+      orientation: resolved.orientation,
+      tags: entry.data.tags,
+      alt: entry.data.media.alt,
+      focalPosition: focalByShot[entry.data.shotType] ?? 'center',
+      outputUrl: resolveMediaUrl(entry.data.media.outputKey),
+      thumbUrl: resolveMediaUrl(deriveThumbKey(entry.data.media.outputKey)),
+      avifUrl: resolveMediaUrl(deriveAvifKey(entry.data.media.outputKey)),
+      hasComparison: Boolean(entry.data.media.referenceKey),
+      comparisonBadge: entry.data.media.referenceKey ? 'Style Compare' : null,
+      paletteGradient: buildPaletteGradient(entry.data.media.palettePreview),
+      palettePreview: entry.data.media.palettePreview ?? [
+        '#171715',
+        '#2a2a27',
+        '#5d5d57',
+        '#9c9c94',
+      ],
+    }
+  })
 
 const caseCounts = new Map<string, number>()
 for (const item of galleryItems) {
@@ -91,7 +122,7 @@ for (const item of galleryItems) {
             </span>
             <code
               id="footer-install-cmd"
-              class="break-all font-mono text-xs text-ink sm:break-normal sm:whitespace-nowrap sm:text-[0.8125rem]"
+              class="min-w-0 wrap-break-word font-mono text-xs text-ink sm:wrap-normal sm:whitespace-nowrap sm:text-[0.8125rem]"
             >
               npx skills add litingyes/image-skills
             </code>

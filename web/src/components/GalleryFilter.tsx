@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'preact/hooks'
+import { useEffect, useMemo, useState } from 'preact/hooks'
+import type { MediaOrientation } from '../lib/assets'
+import { computeJustifiedRows, type LayoutTier } from '../lib/galleryLayout'
 
 export type GalleryCaseItem = {
   id: string
@@ -7,6 +9,12 @@ export type GalleryCaseItem = {
   skill: string
   shotType: string
   aspectRatio: string
+  width?: number
+  height?: number
+  thumbWidth?: number
+  ratio: number
+  aspectCss: string
+  orientation: MediaOrientation
   tags: string[]
   alt: string
   focalPosition: string
@@ -32,6 +40,15 @@ export default function GalleryFilter({ cases }: Props) {
   const [selectedSkill, setSelectedSkill] = useState<string>('all')
   const [selectedShot, setSelectedShot] = useState<string>('all')
   const [selectedTag, setSelectedTag] = useState<string>('all')
+  const [tier, setTier] = useState<LayoutTier>('desktop')
+
+  useEffect(() => {
+    const mql = window.matchMedia('(min-width: 1024px)')
+    const syncTier = () => setTier(mql.matches ? 'desktop' : 'tablet')
+    syncTier()
+    mql.addEventListener('change', syncTier)
+    return () => mql.removeEventListener('change', syncTier)
+  }, [])
 
   const skillOptions = useMemo(() => {
     const counts = new Map<string, number>()
@@ -82,12 +99,8 @@ export default function GalleryFilter({ cases }: Props) {
   }, [shotScoped, selectedTag])
 
   const rows = useMemo(() => {
-    const grouped: GalleryCaseItem[][] = []
-    for (let i = 0; i < filtered.length; i += 2) {
-      grouped.push(filtered.slice(i, i + 2))
-    }
-    return grouped
-  }, [filtered])
+    return computeJustifiedRows(filtered, tier)
+  }, [filtered, tier])
 
   const showSkillBar = skillOptions.length >= 2
   const showShotBar = selectedSkill !== 'all' && shotOptions.length >= 2
@@ -107,13 +120,17 @@ export default function GalleryFilter({ cases }: Props) {
 
   return (
     <section aria-label="Showcase gallery" class="space-y-6">
-      <div class="flex flex-col gap-5 pt-2 md:flex-row md:items-end md:justify-between md:gap-8">
+      <div class="flex flex-col gap-5 pt-2 xl:flex-row xl:items-end xl:justify-between xl:gap-8">
         <h1 class="font-display text-[clamp(1.85rem,3vw,2.35rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink text-balance">
           Universal prompts, proven in full bleed.
         </h1>
 
         {showSkillBar && (
-          <div class="filter-pills shrink-0" role="group" aria-label="Filter by skill">
+          <div
+            class="filter-pills min-w-0 xl:justify-end"
+            role="group"
+            aria-label="Filter by skill"
+          >
             <button
               type="button"
               aria-pressed={selectedSkill === 'all'}
@@ -248,47 +265,70 @@ export default function GalleryFilter({ cases }: Props) {
         </div>
       )}
 
-      <div class="space-y-7 pt-1">
+      <div class="gallery-stream pt-1">
         {rows.map((row, rowIndex) => {
-          const isSingle = row.length === 1
-          const isEven = rowIndex % 2 === 0
+          const rowOffset = rows
+            .slice(0, rowIndex)
+            .reduce((sum, prev) => sum + prev.items.length, 0)
+          const rowStyle = {
+            '--row-ratio': String(row.ratioSum),
+            '--row-gaps': String(Math.max(0, row.items.length - 1)),
+          } as Record<string, string>
 
           return (
             <div
-              key={row.map((item) => item.id).join('-')}
-              class="grid grid-cols-1 gap-x-6 gap-y-7 md:grid-cols-12"
+              key={row.items.map((item) => item.id).join('-')}
+              class="gallery-row"
+              data-capped={row.capped ? 'true' : undefined}
+              style={rowStyle}
             >
-              {row.map((item, colIndex) => {
-                const flatIndex = rowIndex * 2 + colIndex
-                const spanClass = isSingle
-                  ? 'md:col-span-12'
-                  : isEven
-                    ? colIndex === 0
-                      ? 'md:col-span-7'
-                      : 'md:col-span-5'
-                    : colIndex === 0
-                      ? 'md:col-span-5'
-                      : 'md:col-span-7'
-
-                const mediaHeightClass = isSingle
-                  ? 'aspect-[16/9] md:aspect-auto md:h-[clamp(340px,40vw,540px)]'
-                  : 'aspect-[16/10] md:aspect-auto md:h-[clamp(245px,21.6vw,312px)]'
+              {row.items.map((item, colIndex) => {
+                const flatIndex = rowOffset + colIndex
+                const hasResponsiveWebp = Boolean(
+                  item.outputUrl &&
+                  item.thumbUrl &&
+                  item.thumbWidth &&
+                  item.width &&
+                  item.thumbWidth < item.width,
+                )
+                const widthPercent = Math.max(15, Math.round((item.ratio / row.ratioSum) * 94))
+                const plateStyle = {
+                  '--plate-ratio': String(item.ratio),
+                } as Record<string, string>
 
                 return (
-                  <figure key={item.id} class={`group ${spanClass}`}>
+                  <figure
+                    key={item.id}
+                    class="group gallery-plate"
+                    data-orientation={item.orientation}
+                    style={plateStyle}
+                  >
                     <a href={`/cases/${item.id}`} class="block rounded-[10px]">
                       <div
-                        class={`relative w-full overflow-hidden rounded-[10px] bg-surface ${mediaHeightClass}`}
+                        class="relative w-full overflow-clip rounded-[10px] bg-surface"
+                        style={{ aspectRatio: item.aspectCss }}
                       >
                         {item.outputUrl ? (
                           <picture>
-                            {item.avifUrl && <source srcset={item.avifUrl} type="image/avif" />}
+                            {item.avifUrl && <source srcSet={item.avifUrl} type="image/avif" />}
                             <img
-                              src={item.thumbUrl || item.outputUrl}
+                              src={item.outputUrl}
+                              srcSet={
+                                hasResponsiveWebp
+                                  ? `${item.thumbUrl} ${item.thumbWidth}w, ${item.outputUrl} ${item.width}w`
+                                  : undefined
+                              }
+                              sizes={
+                                hasResponsiveWebp
+                                  ? `(max-width: 639px) 92vw, ${widthPercent}vw`
+                                  : undefined
+                              }
                               alt={item.alt}
+                              width={item.width}
+                              height={item.height}
                               fetchpriority={flatIndex < 2 ? 'high' : undefined}
                               loading={flatIndex < 2 ? undefined : 'lazy'}
-                              class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                              class="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                               style={{ objectPosition: item.focalPosition }}
                             />
                           </picture>
@@ -325,7 +365,7 @@ export default function GalleryFilter({ cases }: Props) {
                         )}
                       </div>
 
-                      <figcaption class="mt-2.5 flex items-baseline justify-between gap-3 px-0.5">
+                      <figcaption class="gallery-caption">
                         <span class="font-sans text-[0.9375rem] font-semibold tracking-[-0.01em] text-ink transition-opacity group-hover:opacity-70">
                           {item.title}
                         </span>

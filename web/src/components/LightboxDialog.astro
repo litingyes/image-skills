@@ -3,10 +3,13 @@ interface Props {
   id: string
   title: string
   imageUrl: string
+  avifUrl?: string | null
   alt: string
+  width?: number
+  height?: number
 }
 
-const { id, title, imageUrl, alt } = Astro.props
+const { id, title, imageUrl, avifUrl, alt, width, height } = Astro.props
 const titleId = `${id}-title`
 ---
 
@@ -14,7 +17,7 @@ const titleId = `${id}-title`
   id={id}
   closedby="any"
   aria-labelledby={titleId}
-  class="m-auto max-h-[92svh] w-[min(94vw,1320px)] overflow-auto rounded-2xl bg-elevated p-0 text-ink shadow-2xl"
+  class="m-auto max-h-[92svh] w-fit min-w-[min(92vw,360px)] max-w-[min(94vw,1320px)] overflow-auto rounded-2xl bg-elevated p-0 text-ink shadow-2xl"
 >
   <div class="flex items-center justify-between gap-4 border-b border-hairline px-5 py-3.5">
     <h2 id={titleId} class="font-display text-lg font-semibold tracking-[-0.02em] text-ink">
@@ -30,6 +33,15 @@ const titleId = `${id}-title`
     </form>
   </div>
   <div class="flex items-center justify-center bg-[#0c0c0b] p-3 sm:p-6">
-    <img src={imageUrl} alt={alt} class="max-h-[78svh] w-auto rounded-lg object-contain" />
+    <picture>
+      {avifUrl && <source srcset={avifUrl} type="image/avif" />}
+      <img
+        src={imageUrl}
+        alt={alt}
+        width={width}
+        height={height}
+        class="block h-auto max-h-[80dvh] w-auto max-w-full rounded-lg object-contain"
+      />
+    </picture>
   </div>
 </dialog>

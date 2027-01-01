@@ -183,7 +183,12 @@
 
   ::selection {
     background-color: color-mix(in oklab, var(--text-ink) 16%, transparent);
-    color: var(--text-ink);
+  }
+
+  .bg-ink::selection,
+  .bg-ink *::selection {
+    background-color: color-mix(in oklab, var(--text-ink-inverse) 28%, transparent);
+    color: var(--text-ink-inverse);
   }
 
   :focus-visible {
@@ -240,6 +245,270 @@
   flex-wrap: balance;
   align-items: center;
   gap: 0.5rem;
+}
+
+/* Aspect-ratio-adaptive justified gallery stream */
+.gallery-stream {
+  container: gallery / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.gallery-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+@media (min-width: 640px) {
+  .gallery-row {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .gallery-row[data-capped='true'] {
+    max-inline-size: min(
+      100%,
+      calc(clamp(320px, 68cqi, 600px) * var(--row-ratio) + var(--row-gaps) * 1.25rem)
+    );
+  }
+}
+
+@media (min-width: 1024px) {
+  .gallery-row {
+    gap: 1.5rem;
+  }
+
+  .gallery-row[data-capped='true'] {
+    max-inline-size: min(
+      100%,
+      calc(clamp(340px, 42cqi, 585px) * var(--row-ratio) + var(--row-gaps) * 1.5rem)
+    );
+  }
+}
+
+.gallery-plate {
+  container: plate / inline-size;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+@media (max-width: 639px) {
+  .gallery-plate[data-orientation='portrait'] {
+    max-inline-size: min(100%, calc(max(460px, 78svh) * var(--plate-ratio)));
+  }
+}
+
+@media (min-width: 640px) {
+  .gallery-plate {
+    flex: calc(var(--plate-ratio) * 100) 1 0%;
+    inline-size: auto;
+    max-inline-size: none;
+  }
+}
+
+.gallery-caption {
+  margin-block-start: 0.625rem;
+  padding-inline: 0.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+@container plate (inline-size >= 340px) {
+  .gallery-caption {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+}
+
+/* Case detail stage: preserves intrinsic ratio while fitting viewport height */
+.case-stage {
+  inline-size: 100%;
+  margin-inline: auto;
+  max-inline-size: min(100%, calc(clamp(460px, 78svh, 820px) * var(--stage-ratio)));
+}
+
+.case-stage[data-wide='true'] {
+  max-inline-size: 100%;
+}
+
+/* Portrait & square case detail: stacked on small screens, sticky left-media split on desktop */
+.case-split-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'header'
+    'media'
+    'body';
+  gap: 2rem;
+}
+
+.case-split-header {
+  grid-area: header;
+}
+
+.case-split-media {
+  grid-area: media;
+}
+
+.case-split-body {
+  grid-area: body;
+}
+
+@media (min-width: 1024px) {
+  .case-split-layout {
+    grid-template-columns:
+      min(44%, max(300px, calc(clamp(500px, 76svh, 780px) * var(--stage-ratio))))
+      minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'media header'
+      'media body';
+    column-gap: 2.5rem;
+    row-gap: 1.75rem;
+    align-items: start;
+  }
+
+  .case-split-media {
+    position: sticky;
+    inset-block-start: 5.5rem;
+  }
+
+  .case-split-media .case-stage {
+    max-inline-size: none;
+  }
+}
+
+/* Portrait skill hero: info left, balanced portrait triptych strip right on desktop */
+.skill-portrait-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .skill-portrait-hero {
+    grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+.skill-portrait-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .skill-portrait-strip {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1rem;
+    inline-size: 100%;
+    max-inline-size: min(
+      100%,
+      calc(clamp(320px, 56svh, 520px) * var(--row-ratio) + var(--row-gaps) * 1rem)
+    );
+  }
+
+  .skill-portrait-strip > .skill-showcase-plate {
+    flex: calc(var(--plate-ratio) * 100) 1 0%;
+    inline-size: auto;
+  }
+}
+
+/* Landscape / panoramic / mixed skill full-width justified showcase */
+.skill-showcase-stream {
+  container: skill-showcase / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.skill-showcase-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .skill-showcase-row:not([data-wide-row='true']) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .skill-showcase-row:not([data-wide-row='true'])[data-capped='true'] {
+    max-inline-size: min(
+      100%,
+      calc(clamp(260px, 46cqi, 440px) * var(--row-ratio) + var(--row-gaps) * 1.25rem)
+    );
+  }
+
+  .skill-showcase-row:not([data-wide-row='true']) > .skill-showcase-plate {
+    flex: calc(var(--plate-ratio) * 100) 1 0%;
+    inline-size: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .skill-showcase-row {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .skill-showcase-row[data-capped='true'] {
+    max-inline-size: min(
+      100%,
+      calc(clamp(280px, 34cqi, 480px) * var(--row-ratio) + var(--row-gaps) * 1.25rem)
+    );
+  }
+
+  .skill-showcase-row > .skill-showcase-plate {
+    flex: calc(var(--plate-ratio) * 100) 1 0%;
+    inline-size: auto;
+  }
+}
+
+.skill-showcase-plate {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* Side-by-side diptych when reference and output aspect ratios differ */
+.comparison-diptych {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.comparison-pane {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+@media (min-width: 768px) {
+  .comparison-diptych {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-inline: auto;
+    max-inline-size: min(100%, calc(clamp(460px, 78svh, 820px) * var(--diptych-ratio) + 1.5rem));
+  }
+
+  .comparison-pane {
+    flex: calc(var(--pane-ratio) * 100) 1 0%;
+    inline-size: auto;
+  }
 }
 
 /* Native modal dialog scroll containment (top-level rules) */
@@ -398,6 +667,7 @@ dialog::backdrop {
   padding-block-end: 0.45rem;
   border-block-end: 1px solid var(--border-hairline);
   text-wrap: balance;
+  scroll-margin-block-start: 5.5rem;
 }
 
 .prose-gallery h3 {
@@ -406,6 +676,7 @@ dialog::backdrop {
   font-weight: 600;
   color: var(--text-ink);
   margin-block: 1.65rem 0.5rem;
+  scroll-margin-block-start: 5.5rem;
 }
 
 .prose-gallery p {

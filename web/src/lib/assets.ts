@@ -16,12 +16,72 @@ export function deriveAvifKey(key?: string): string | undefined {
   return key.replace(/\.webp$/i, '.avif')
 }
 
-export function aspectRatioToCss(ratio: string): string {
-  const parts = ratio.split(':').map((n) => Number(n.trim()))
-  if (parts.length === 2 && parts[0] > 0 && parts[1] > 0) {
-    return `${parts[0]} / ${parts[1]}`
+export type MediaDimensions = {
+  width?: number
+  height?: number
+  aspectRatio: string
+}
+
+export type MediaOrientation = 'portrait' | 'square' | 'landscape'
+
+export function parseAspectRatio(ratio: string): [number, number] {
+  const parts = ratio.split(/[:/]/).map((n) => Number(n.trim()))
+  if (
+    parts.length === 2 &&
+    Number.isFinite(parts[0]) &&
+    Number.isFinite(parts[1]) &&
+    parts[0] > 0 &&
+    parts[1] > 0
+  ) {
+    return [parts[0], parts[1]]
   }
-  return '16 / 9'
+  return [16, 9]
+}
+
+export function resolveAspectRatio(media: MediaDimensions): {
+  ratio: number
+  css: string
+  orientation: MediaOrientation
+} {
+  const hasDimensions =
+    typeof media.width === 'number' &&
+    typeof media.height === 'number' &&
+    Number.isFinite(media.width) &&
+    Number.isFinite(media.height) &&
+    media.width > 0 &&
+    media.height > 0
+
+  const [w, h] = hasDimensions
+    ? [media.width as number, media.height as number]
+    : parseAspectRatio(media.aspectRatio)
+  const ratio = w / h
+  const orientation: MediaOrientation =
+    ratio < 0.95 ? 'portrait' : ratio > 1.05 ? 'landscape' : 'square'
+
+  return {
+    ratio,
+    css: `${w} / ${h}`,
+    orientation,
+  }
+}
+
+export function deriveThumbWidth(width?: number, height?: number): number | undefined {
+  if (
+    typeof width !== 'number' ||
+    typeof height !== 'number' ||
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return undefined
+  }
+  return Math.round(width * Math.min(1, 800 / Math.max(width, height)))
+}
+
+export function aspectRatioToCss(ratio: string): string {
+  const [w, h] = parseAspectRatio(ratio)
+  return `${w} / ${h}`
 }
 
 export function buildPaletteGradient(palette?: string[]): string {

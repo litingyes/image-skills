@@ -2,7 +2,15 @@
 import { getCollection, render } from 'astro:content'
 import CopyButton from '../../components/CopyButton.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { deriveThumbKey, resolveMediaUrl } from '../../lib/assets'
+import {
+  buildPaletteGradient,
+  deriveAvifKey,
+  deriveThumbKey,
+  deriveThumbWidth,
+  resolveAspectRatio,
+  resolveMediaUrl,
+} from '../../lib/assets'
+import { computeJustifiedRows } from '../../lib/galleryLayout'
 
 export async function getStaticPaths() {
   const skills = await getCollection('skills')
@@ -13,17 +21,55 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props
-const { Content } = await render(entry)
+const { Content, headings } = await render(entry)
+const sectionHeadings = headings.filter((h) => h.depth === 2)
+
 const relatedCases = (await getCollection('cases'))
   .filter((c) => c.data.skill === entry.id)
   .sort((a, b) => a.id.localeCompare(b.id))
+
+const plateItems = relatedCases.map((c) => {
+  const resolved = resolveAspectRatio({
+    width: c.data.media.width,
+    height: c.data.media.height,
+    aspectRatio: c.data.aspectRatio,
+  })
+  return {
+    id: c.id,
+    title: c.data.title,
+    shotType: c.data.shotType,
+    aspectRatio: c.data.aspectRatio,
+    alt: c.data.media.alt,
+    width: c.data.media.width,
+    height: c.data.media.height,
+    thumbWidth: deriveThumbWidth(c.data.media.width, c.data.media.height),
+    outputUrl: resolveMediaUrl(c.data.media.outputKey),
+    avifUrl: resolveMediaUrl(deriveAvifKey(c.data.media.outputKey)),
+    thumbUrl: resolveMediaUrl(deriveThumbKey(c.data.media.outputKey)),
+    hasComparison: Boolean(c.data.media.referenceKey),
+    paletteGradient: buildPaletteGradient(c.data.media.palettePreview),
+    ratio: resolved.ratio,
+    css: resolved.css,
+    orientation: resolved.orientation,
+  }
+})
+
+const uniqueAspectRatios = [...new Set(plateItems.map((p) => p.aspectRatio))]
+const aspectSummary = uniqueAspectRatios.join(' · ')
+const isPortraitSkill =
+  plateItems.length > 0 &&
+  plateItems.length <= 4 &&
+  plateItems.every((p) => p.orientation === 'portrait')
+const showcaseRows = isPortraitSkill ? [] : computeJustifiedRows(plateItems, 'skill-showcase')
+const portraitRatioSum = plateItems.reduce((sum, p) => sum + p.ratio, 0)
+const caseCountLabel = plateItems.length === 1 ? '1 plate' : `${plateItems.length} plates`
 
 const installCmd = `npx skills add litingyes/image-skills --skill ${entry.id}`
 const githubSkillUrl = `https://github.com/litingyes/image-skills/tree/release/skills/${entry.id}`
 ---
 
 <BaseLayout title={`${entry.data.name} — image-skills`} description={entry.data.description}>
-  <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs text-muted">
+  <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-2 font-mono text-xs text-muted">
     <a href="/skills" class="transition-colors hover:text-ink">
       Skills
     </a>
@@ -31,101 +77,382 @@ const githubSkillUrl = `https://github.com/litingyes/image-skills/tree/release/s
     <span class="text-ink">{entry.id}</span>
   </nav>
 
-  <header class="mb-10 space-y-5 border-b border-hairline pb-8">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <h1 class="font-display text-[clamp(2rem,4vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
-        {entry.data.name}
-      </h1>
-      <a
-        href={githubSkillUrl}
-        target="_blank"
-        rel="noreferrer"
-        class="pill-control inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
-      >
-        <span>References on GitHub</span>
-        <svg
-          class="h-3.5 w-3.5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M7 17 17 7"></path>
-          <path d="M7 7h10v10"></path>
-        </svg>
-      </a>
-    </div>
+  {isPortraitSkill ? (
+    <section class="skill-portrait-hero mb-10 border-b border-hairline pb-10">
+      <div class="space-y-5">
+        <div class="space-y-3">
+          <h1 class="font-display text-[clamp(2rem,3.6vw,2.9rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink text-balance">
+            {entry.data.name}
+          </h1>
+          <div class="filter-pills">
+            <span class="rounded-full bg-surface px-3 py-1 font-mono text-xs text-muted">
+              {caseCountLabel}
+            </span>
+            {aspectSummary && (
+              <span class="rounded-full bg-surface px-3 py-1 font-mono text-xs text-muted">
+                {aspectSummary}
+              </span>
+            )}
+          </div>
+        </div>
 
-    <p class="max-w-3xl text-base leading-relaxed text-muted">{entry.data.description}</p>
+        <p class="text-[0.96875rem] leading-relaxed text-muted">{entry.data.description}</p>
 
-    <div class="inline-flex max-w-full flex-wrap items-center gap-3 rounded-full bg-surface py-1.5 pl-4 pr-1.5">
-      <div class="flex min-w-0 items-center gap-2">
-        <span class="font-mono text-xs text-muted" aria-hidden="true">
-          $
-        </span>
-        <code
-          id="skill-page-install"
-          class="truncate font-mono text-xs text-ink sm:text-[0.8125rem]"
-        >
-          {installCmd}
-        </code>
+        <div class="space-y-2.5 rounded-2xl bg-surface p-3.5">
+          <div class="flex items-start gap-2 rounded-xl bg-canvas px-3.5 py-2.5">
+            <span class="shrink-0 font-mono text-xs text-muted" aria-hidden="true">
+              $
+            </span>
+            <code
+              id="skill-page-install"
+              class="min-w-0 wrap-break-word font-mono text-xs leading-relaxed text-ink"
+            >
+              {installCmd}
+            </code>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
+            <a
+              href={githubSkillUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center gap-1.5 text-xs font-medium text-ink underline decoration-hairline underline-offset-4 transition-colors hover:decoration-ink"
+            >
+              <span>References on GitHub</span>
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7"></path>
+                <path d="M7 7h10v10"></path>
+              </svg>
+            </a>
+            <CopyButton
+              targetId="skill-page-install"
+              label="Copy"
+              ariaLabel={`Copy install command for ${entry.id}`}
+            />
+          </div>
+        </div>
       </div>
-      <CopyButton
-        targetId="skill-page-install"
-        label="Copy"
-        ariaLabel={`Copy install command for ${entry.id}`}
-      />
-    </div>
-  </header>
 
-  <div class="grid gap-8 lg:grid-cols-[1.65fr_1fr] lg:gap-10">
+      <div class="space-y-3" aria-label="Showcase Plates">
+        <div
+          class="skill-portrait-strip"
+          style={{
+            '--row-ratio': String(portraitRatioSum),
+            '--row-gaps': String(Math.max(0, plateItems.length - 1)),
+          }}
+        >
+          {plateItems.map((plate, idx) => {
+            const hasResponsiveWebp = Boolean(
+              plate.outputUrl &&
+              plate.thumbUrl &&
+              plate.thumbWidth &&
+              plate.width &&
+              plate.thumbWidth < plate.width,
+            )
+            const widthPercent = Math.max(15, Math.round((plate.ratio / portraitRatioSum) * 60))
+            return (
+              <figure
+                class="group skill-showcase-plate"
+                style={{ '--plate-ratio': String(plate.ratio) }}
+              >
+                <a href={`/cases/${plate.id}`} class="block">
+                  <div
+                    class="relative w-full overflow-clip rounded-[10px] bg-surface"
+                    style={{ aspectRatio: plate.css }}
+                  >
+                    {plate.outputUrl ? (
+                      <picture>
+                        {plate.avifUrl && <source srcset={plate.avifUrl} type="image/avif" />}
+                        <img
+                          src={plate.outputUrl}
+                          srcset={
+                            hasResponsiveWebp
+                              ? `${plate.thumbUrl} ${plate.thumbWidth}w, ${plate.outputUrl} ${plate.width}w`
+                              : undefined
+                          }
+                          sizes={
+                            hasResponsiveWebp
+                              ? `(max-width: 639px) 46vw, (max-width: 1023px) 30vw, ${widthPercent}vw`
+                              : undefined
+                          }
+                          alt={plate.alt}
+                          width={plate.width}
+                          height={plate.height}
+                          fetchpriority={idx < 2 ? 'high' : undefined}
+                          loading={idx < 2 ? undefined : 'lazy'}
+                          class="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                        />
+                      </picture>
+                    ) : (
+                      <div
+                        class="flex h-full w-full items-start justify-between p-3"
+                        style={{ backgroundImage: plate.paletteGradient }}
+                      >
+                        <span class="rounded-full bg-black/65 px-2 py-0.5 font-mono text-[0.625rem] text-white">
+                          {plate.aspectRatio}
+                        </span>
+                      </div>
+                    )}
+                    {plate.hasComparison && (
+                      <span class="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-black/72 px-2.5 py-1 text-[0.6875rem] font-medium text-white backdrop-blur-xs">
+                        Style Compare
+                      </span>
+                    )}
+                  </div>
+                  <figcaption class="mt-2 space-y-0.5 px-0.5">
+                    <span class="block font-sans text-[0.8125rem] font-semibold leading-snug text-ink transition-opacity group-hover:opacity-70">
+                      {plate.title}
+                    </span>
+                    <span class="block font-mono text-[0.6875rem] capitalize text-muted">
+                      {plate.shotType.replaceAll('-', ' ')}
+                    </span>
+                  </figcaption>
+                </a>
+              </figure>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  ) : (
+    <>
+      <header class="mb-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h1 class="font-display text-[clamp(2rem,4vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink text-balance">
+            {entry.data.name}
+          </h1>
+          <a
+            href={githubSkillUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="pill-control inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
+          >
+            <span>References on GitHub</span>
+            <svg
+              class="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7"></path>
+              <path d="M7 7h10v10"></path>
+            </svg>
+          </a>
+        </div>
+
+        <p class="max-w-3xl text-base leading-relaxed text-muted">{entry.data.description}</p>
+
+        <div class="flex w-full flex-col items-stretch gap-2.5 rounded-2xl bg-surface p-3 sm:inline-flex sm:w-auto sm:flex-row sm:items-center sm:gap-3 sm:rounded-full sm:py-1.5 sm:pl-4 sm:pr-1.5">
+          <div class="flex min-w-0 items-center gap-2">
+            <span class="shrink-0 font-mono text-xs text-muted" aria-hidden="true">
+              $
+            </span>
+            <code
+              id="skill-page-install"
+              class="min-w-0 wrap-break-word font-mono text-xs text-ink sm:wrap-normal sm:text-[0.8125rem]"
+            >
+              {installCmd}
+            </code>
+          </div>
+          <CopyButton
+            targetId="skill-page-install"
+            label="Copy"
+            class="shrink-0 self-end sm:self-auto"
+            ariaLabel={`Copy install command for ${entry.id}`}
+          />
+        </div>
+      </header>
+
+      {showcaseRows.length > 0 && (
+        <section aria-label="Showcase Plates" class="mb-10 border-b border-hairline pb-10">
+          <div class="skill-showcase-stream">
+            {showcaseRows.map((row, rowIndex) => {
+              const rowOffset = showcaseRows
+                .slice(0, rowIndex)
+                .reduce((sum, prev) => sum + prev.items.length, 0)
+              return (
+                <div
+                  class="skill-showcase-row"
+                  data-capped={row.capped ? 'true' : undefined}
+                  data-wide-row={row.ratioSum > 5.5 ? 'true' : undefined}
+                  style={{
+                    '--row-ratio': String(row.ratioSum),
+                    '--row-gaps': String(Math.max(0, row.items.length - 1)),
+                  }}
+                >
+                  {row.items.map((plate, colIndex) => {
+                    const flatIdx = rowOffset + colIndex
+                    const hasResponsiveWebp = Boolean(
+                      plate.outputUrl &&
+                      plate.thumbUrl &&
+                      plate.thumbWidth &&
+                      plate.width &&
+                      plate.thumbWidth < plate.width,
+                    )
+                    const widthPercent = Math.max(15, Math.round((plate.ratio / row.ratioSum) * 94))
+                    return (
+                      <figure
+                        class="group skill-showcase-plate"
+                        style={{ '--plate-ratio': String(plate.ratio) }}
+                      >
+                        <a href={`/cases/${plate.id}`} class="block">
+                          <div
+                            class="relative w-full overflow-clip rounded-[10px] bg-surface"
+                            style={{ aspectRatio: plate.css }}
+                          >
+                            {plate.outputUrl ? (
+                              <picture>
+                                {plate.avifUrl && (
+                                  <source srcset={plate.avifUrl} type="image/avif" />
+                                )}
+                                <img
+                                  src={plate.outputUrl}
+                                  srcset={
+                                    hasResponsiveWebp
+                                      ? `${plate.thumbUrl} ${plate.thumbWidth}w, ${plate.outputUrl} ${plate.width}w`
+                                      : undefined
+                                  }
+                                  sizes={
+                                    hasResponsiveWebp
+                                      ? `(max-width: 767px) 92vw, ${widthPercent}vw`
+                                      : undefined
+                                  }
+                                  alt={plate.alt}
+                                  width={plate.width}
+                                  height={plate.height}
+                                  fetchpriority={flatIdx < 2 ? 'high' : undefined}
+                                  loading={flatIdx < 2 ? undefined : 'lazy'}
+                                  class="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                                />
+                              </picture>
+                            ) : (
+                              <div
+                                class="flex h-full w-full items-start justify-between p-4"
+                                style={{ backgroundImage: plate.paletteGradient }}
+                              >
+                                <span class="rounded-full bg-black/65 px-2.5 py-1 font-mono text-[0.6875rem] text-white">
+                                  {plate.aspectRatio}
+                                </span>
+                              </div>
+                            )}
+                            {plate.hasComparison && (
+                              <span class="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-black/72 px-2.5 py-1 text-[0.6875rem] font-medium text-white backdrop-blur-xs">
+                                Style Compare
+                              </span>
+                            )}
+                          </div>
+                          <figcaption class="mt-2 flex items-baseline justify-between gap-3 px-0.5">
+                            <span class="font-sans text-[0.84375rem] font-semibold leading-snug text-ink transition-opacity group-hover:opacity-70">
+                              {plate.title}
+                            </span>
+                            <span class="shrink-0 font-mono text-[0.6875rem] capitalize text-muted">
+                              {plate.shotType.replaceAll('-', ' ')}
+                            </span>
+                          </figcaption>
+                        </a>
+                      </figure>
+                    )
+                  })}
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
+    </>
+  )}
+
+  <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-10">
     <article class="prose-gallery rounded-2xl bg-surface p-6 sm:p-9">
       <Content />
     </article>
 
-    <aside class="space-y-5">
-      <section class="space-y-4">
-        <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
-          Showcase Plates
-        </h2>
-        {relatedCases.length === 0 ? (
-          <p class="rounded-2xl bg-surface p-5 text-sm text-muted">
-            No showcase plates linked yet.
-          </p>
-        ) : (
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {relatedCases.map((c) => {
-              const thumbUrl = resolveMediaUrl(deriveThumbKey(c.data.media.outputKey))
-              return (
-                <figure class="group">
-                  <a href={`/cases/${c.id}`} class="block">
-                    {thumbUrl && (
-                      <div class="aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-surface">
-                        <img
-                          src={thumbUrl}
-                          alt={c.data.media.alt}
-                          loading="lazy"
-                          class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-                        />
-                      </div>
-                    )}
-                    <figcaption class="mt-2 space-y-0.5 px-0.5">
-                      <span class="block font-sans text-[0.8125rem] font-semibold leading-snug text-ink transition-opacity group-hover:opacity-70">
-                        {c.data.title}
-                      </span>
-                      <span class="block font-mono text-[0.6875rem] capitalize text-muted">
-                        {c.data.shotType.replaceAll('-', ' ')}
-                      </span>
-                    </figcaption>
-                  </a>
-                </figure>
-              )
-            })}
+    <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
+      {sectionHeadings.length > 0 && (
+        <nav aria-label="On this page" class="space-y-3 rounded-2xl bg-surface p-5">
+          <h2 class="font-display text-base font-medium tracking-[-0.015em] text-ink">
+            On This Page
+          </h2>
+          <ul class="space-y-2 text-[0.84375rem] leading-snug">
+            {sectionHeadings.map((heading) => (
+              <li>
+                <a href={`#${heading.slug}`} class="text-muted transition-colors hover:text-ink">
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <section class="space-y-3.5 rounded-2xl bg-surface p-5">
+        <h2 class="font-display text-base font-medium tracking-[-0.015em] text-ink">Skill Specs</h2>
+        <dl class="space-y-2.5 text-[0.84375rem]">
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-muted">Cases</dt>
+            <dd class="font-mono text-xs text-ink">{plateItems.length}</dd>
           </div>
-        )}
+          {aspectSummary && (
+            <div class="flex items-center justify-between gap-3">
+              <dt class="text-muted">Native Format</dt>
+              <dd class="font-mono text-xs text-ink">{aspectSummary}</dd>
+            </div>
+          )}
+        </dl>
+        <div class="space-y-2 border-t border-hairline pt-3.5 text-xs font-medium">
+          <a
+            href="/"
+            class="flex items-center justify-between text-ink underline decoration-hairline underline-offset-4 transition-colors hover:decoration-ink"
+          >
+            <span>View in Gallery</span>
+            <svg
+              class="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+          <a
+            href={githubSkillUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="flex items-center justify-between text-ink underline decoration-hairline underline-offset-4 transition-colors hover:decoration-ink"
+          >
+            <span>GitHub References</span>
+            <svg
+              class="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7"></path>
+              <path d="M7 7h10v10"></path>
+            </svg>
+          </a>
+        </div>
       </section>
     </aside>
   </div>

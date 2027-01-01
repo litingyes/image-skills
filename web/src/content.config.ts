@@ -23,6 +23,8 @@ const cases = defineCollection({
       referenceKey: z.string().optional(),
       width: z.number().optional(),
       height: z.number().optional(),
+      referenceWidth: z.number().optional(),
+      referenceHeight: z.number().optional(),
       alt: z.string(),
       palettePreview: z.array(z.string()).optional(),
       referenceLabel: z.string().optional(),

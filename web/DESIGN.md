@@ -115,7 +115,7 @@ The system adapts cleanly between light and dark color schemes via `<meta name="
 **Key Characteristics:**
 
 - Achromatic chrome in both light (`#fafaf9` / `#111110`) and dark (`#0c0c0b` / `#f4f4f1`) modes with zero chromatic primary button hue.
-- Borderless, shadowless gallery plates laid out in alternating asymmetric rows (`7/5` and `5/7` on desktop, panoramic `12` columns for lone items).
+- Borderless, shadowless gallery plates laid out in aspect-ratio-adaptive justified rows (`Gallery Flow`), preserving every image's true intrinsic ratio across `21:9`, `16:9`, `9:16`, square, and editorial formats.
 - Self-hosted variable typography (`Bricolage Grotesque`, `Figtree`, `JetBrains Mono`) served from `/fonts/` with `font-size-adjust: from-font`.
 - Tonal pill navigation, tonal content panels (`16px` radius), and circular `36px` icon buttons for theme switching and GitHub.
 - Zero dead-end filter facets: counts and refinement bars derive strictly from populated cases.
@@ -167,7 +167,7 @@ Pure achromatic neutrals govern all chrome, reserving hue exclusively for showca
 
 Centered fluid shell (`max-w-[1440px]`, horizontal padding `20px` mobile / `32px` tablet / `44px` desktop). On `>= 1024px`, the `64px` sticky floating header uses a 3-column grid (`1fr auto 1fr`) so the center `Gallery` / `Skills` pill nav stays geometrically centered while the wordmark locks left and the utility cluster (CLI copy pill, theme toggle, GitHub icon button) locks right.
 
-On `/`, the opening row and both alternating asymmetric artwork rows (`7/5` then `5/7`, media height `clamp(245px, 21.6vw, 312px)`, `28px` vertical row rhythm) fit cleanly inside a `1440×900` first viewport. Lone trailing items in filtered views expand across all 12 columns (`clamp(340px, 40vw, 540px)`) to preserve intentional panoramic balance. Detail pages (`/cases/[id]` and `/skills/[id]`) use two asymmetric columns (`1.55fr / 1fr` and `1.65fr / 1fr` at `>= 1024px`) over full-bleed showcase media.
+On `/`, the gallery stream uses dynamic-programming justified rows (`src/lib/galleryLayout.ts`) so mixed orientations (`21:9`, `16:9`, `9:16`, and future ratios) share clean row heights without cropping or distortion, capping incomplete final rows so lone portraits or panoramas never tower past the viewport. On mobile (`< 640px`), plates stack vertically at their true aspect ratio (capping portrait height on wider phones). Case detail pages (`/cases/[id]`) adapt page geometry to orientation: portrait and square cases (`ratio <= 1.15`) switch to a desktop sticky left-media split layout (media on the left track, header/prompt/2-col dossier/notes on the right), while landscape, panoramic, and mismatched diptych cases use a compact inline header over a full-bleed top stage (`data-wide` aligns `16:9`/`21:9` flush at `1352px`) above the `1.55fr / 1fr` dossier. Skill detail pages (`/skills/[id]`) adapt hero and showcase framing: portrait skills (`1–4` all-portrait plates) open with a split portrait hero (metadata and wrapped CLI install well left, balanced triptych strip right), while landscape, panoramic, and mixed skills lead with a full-width justified showcase strip (`skill-showcase` tier) above the `SKILL.md` prose card and a sticky `On This Page` + `Skill Specs` sidebar (`minmax(0, 1fr) / 280px`).
 
 ## Elevation & Depth
 
@@ -211,13 +211,13 @@ Compact horizontal pill groups derived dynamically inside `GalleryFilter.tsx` st
 - Secondary Shot refinement strip renders only when a specific skill is selected and holds `>= 2` distinct populated shots; changing skill resets shot and tag filters automatically.
 - Tag refinement renders only tags shared by `>= 2` currently scoped cases, suppressing singleton noise.
 
-### Asymmetric Gallery Plate (`<figure>`)
+### Aspect-Ratio-Adaptive Gallery Plate (`<figure>`)
 
-Zero-chrome showcase unit letting photography speak directly.
+Zero-chrome showcase unit letting photography speak at its true intrinsic ratio without cropping.
 
-- Full-bleed `<picture>` (AVIF source with WebP fallback, `fetchpriority="high"` on first 2 visible items, `loading="lazy"` on subsequent items) clipped cleanly to `10px` radius with per-shot `object-position` framing.
-- Subtle `group-hover:scale-[1.02]` (`500ms ease-out`) inside the rounded frame; optional top-left `Diff Loop` translucent dark pill (`bg-black/72 text-white`).
-- Flush `<figcaption>` row pairing semibold `Figtree` title on the left with `JetBrains Mono` skill slug on the right.
+- Full-bleed `<picture>` (AVIF source with responsive WebP `srcSet`/`sizes`, `width`/`height` attributes, `fetchpriority="high"` on first 2 visible items, `loading="lazy"` on subsequent items) clipped cleanly with `overflow-clip` to `10px` radius inside a container matching `media.width / media.height` (or `aspectRatio` fallback).
+- Subtle `group-hover:scale-[1.02]` (`500ms ease-out`) inside the rounded frame; optional top-left `Style Compare` translucent dark pill (`bg-black/72 text-white`).
+- Flush `<figcaption class="gallery-caption">` powered by `@container plate (inline-size >= 340px)`: stacks title over `JetBrains Mono` skill slug on narrow portrait plates, and aligns inline on wider plates.
 
 ### Copy Button (`CopyButton.astro`)
 

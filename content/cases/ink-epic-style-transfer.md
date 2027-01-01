@@ -43,6 +43,6 @@ media:
 
 ## Zero Historical Subject Bleed
 
-Drag the slider between **Style Ref** (a sweeping frontier canyon ink-and-impasto epic) and **Transfer** (a modern twilight harbor cyclist on a riveted-steel truss overpass).
+Compare **Style Ref** (a sweeping 21:9 frontier canyon ink-and-impasto epic) side by side with **Transfer** (a 16:9 modern twilight harbor cyclist on a riveted-steel truss overpass).
 
 Every historical noun — armor, bows, horses, canyon cliffs, and dust-veiled cavalry — was quarantined and discarded during extraction, leaving only the **rendering medium** (bold hand-inked contours + thick directional oil impasto), **lighting logic** (narrow amber sunset rim against brooding slate-teal storms), and **80/20 value restraint** (obsidian base isolating one crimson focal accent).
