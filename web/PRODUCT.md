@@ -47,7 +47,7 @@ Static gallery and documentation site at `https://image-skills.litingyes.dev`, b
 ## Evidence on Hand
 
 - Eight ready showcase cases in `content/cases/` (auto-synced to `skills/*/references/examples/` via `scripts/sync-skills.ts`) with live R2-hosted imagery at `https://cdn.image-skills.litingyes.dev`:
-  - **`guofeng-ink-epic` (5 cases, sole `21:9` default prompt target; currently hosted `16:9` renders queued for later `21:9` re-render):** `crimson-vanguard-closeup`, `blind-blade-monsoon-inn`, `sand-table-strategist`, `bamboo-bridge-duel`, and `frontier-canyon-archer`.
+  - **`guofeng-ink-epic` (5 cases, all rendered in true `21:9` cinematic widescreen):** `crimson-vanguard-closeup`, `blind-blade-monsoon-inn`, `sand-table-strategist`, `bamboo-bridge-duel`, and `frontier-canyon-archer`.
   - **`image-reverse` (3 `style-only` comparison-slider cases, all `16:9`):** `woodblock-ukiyo-espresso-bar`, `gouache-storybook-orbital-greenhouse`, and `ink-epic-style-transfer` (`Style Ref`: `frontier-canyon-archer`, `Transfer`: modern twilight harbor cyclist).
 - Two self-contained skill definitions: `skills/guofeng-ink-epic/SKILL.md` and `skills/image-reverse/SKILL.md`.
 - No user testimonials, star metrics, pricing, or external press quotes exist — do not fabricate any.

@@ -7,7 +7,7 @@ Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighti
 ## 03. Sand-Table Strategist
 
 - **Shot:** `foreshortened-wide`
-- **Aspect:** `16:9`
+- **Aspect:** `21:9`
 - **Tags:** `tactical-foreshortened`, `wide-angle`, `sand-table`, `chiaroscuro`, `dust-haze`
 - **Use when:** Low wide-angle foreshortened foreground hand spilling sunlit sand over a war-tent map
 
@@ -31,7 +31,7 @@ Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighti
 ## 04. Bamboo Bridge Duel
 
 - **Shot:** `foreshortened-wide`
-- **Aspect:** `16:9`
+- **Aspect:** `21:9`
 - **Tags:** `tactical-foreshortened`, `duel`, `monsoon-night`, `wuxia`, `ink-line`
 - **Use when:** Two-character wuxia weapon clash on a narrow bridge or corridor with dynamic X-intersection spark lighting
 

@@ -14,8 +14,8 @@ Read **only the single group file** matching the current user request to keep co
 
 | # | Example | Aspect | Shot / Mode | Use When | File |
 | --- | --- | --- | --- | --- | --- |
-| 01 | Crimson Vanguard Close-Up | `16:9` | `extreme-closeup` | Extreme close-up warrior gaze with motion-blurred crimson silk ribbon and blood-ember rim light | [`portraits-and-character.md`](./portraits-and-character.md#01-crimson-vanguard-close-up) |
-| 02 | Blind Blade Monsoon Inn | `16:9` | `character-portrait` | Moody interior wuxia character scene lit by a single warm oil lamp against cool stormy night rain | [`portraits-and-character.md`](./portraits-and-character.md#02-blind-blade-monsoon-inn) |
-| 03 | Sand-Table Strategist | `16:9` | `foreshortened-wide` | Low wide-angle foreshortened foreground hand spilling sunlit sand over a war-tent map | [`tactics-and-duels.md`](./tactics-and-duels.md#03-sand-table-strategist) |
-| 04 | Bamboo Bridge Duel | `16:9` | `foreshortened-wide` | Two-character wuxia weapon clash on a narrow bridge or corridor with dynamic X-intersection spark lighting | [`tactics-and-duels.md`](./tactics-and-duels.md#04-bamboo-bridge-duel) |
-| 05 | Frontier Canyon Archer | `16:9` | `sweeping-vista` | Panoramic extreme wide vista pairing a tiny airborne backlit silhouette against massive cliffs and charging cavalry | [`vistas-and-battlefields.md`](./vistas-and-battlefields.md#05-frontier-canyon-archer) |
+| 01 | Crimson Vanguard Close-Up | `21:9` | `extreme-closeup` | Extreme close-up warrior gaze with motion-blurred crimson silk ribbon and blood-ember rim light | [`portraits-and-character.md`](./portraits-and-character.md#01-crimson-vanguard-close-up) |
+| 02 | Blind Blade Monsoon Inn | `21:9` | `character-portrait` | Moody interior wuxia character scene lit by a single warm oil lamp against cool stormy night rain | [`portraits-and-character.md`](./portraits-and-character.md#02-blind-blade-monsoon-inn) |
+| 03 | Sand-Table Strategist | `21:9` | `foreshortened-wide` | Low wide-angle foreshortened foreground hand spilling sunlit sand over a war-tent map | [`tactics-and-duels.md`](./tactics-and-duels.md#03-sand-table-strategist) |
+| 04 | Bamboo Bridge Duel | `21:9` | `foreshortened-wide` | Two-character wuxia weapon clash on a narrow bridge or corridor with dynamic X-intersection spark lighting | [`tactics-and-duels.md`](./tactics-and-duels.md#04-bamboo-bridge-duel) |
+| 05 | Frontier Canyon Archer | `21:9` | `sweeping-vista` | Panoramic extreme wide vista pairing a tiny airborne backlit silhouette against massive cliffs and charging cavalry | [`vistas-and-battlefields.md`](./vistas-and-battlefields.md#05-frontier-canyon-archer) |

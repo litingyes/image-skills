@@ -3,7 +3,7 @@ title: Crimson Vanguard Close-Up
 summary: Extreme close-up warrior study anchored by bold ink brow contours, weathered bronze lamellar armor, and a motion-blurred crimson silk ribbon slicing the foreground.
 skill: guofeng-ink-epic
 shotType: extreme-closeup
-aspectRatio: '16:9'
+aspectRatio: '21:9'
 skillExample:
   group: portraits-and-character
   order: 1
@@ -27,8 +27,8 @@ vetoNotes:
 media:
   status: ready
   outputKey: cases/crimson-vanguard-closeup/output.webp
-  width: 1344
-  height: 756
+  width: 2000
+  height: 857
   alt: Extreme close-up ink-and-impasto illustration of an ancient Chinese warrior lunging forward behind a motion-blurred crimson silk ribbon
   palettePreview:
     - '#0d0b0a'

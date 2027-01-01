@@ -3,7 +3,7 @@ title: Bamboo Bridge Duel
 summary: Dynamic wide-angle night clash pinning two wuxia fighters on a swaying suspension bridge where curved dao and straight jian erupt in crimson-orange sparks.
 skill: guofeng-ink-epic
 shotType: foreshortened-wide
-aspectRatio: '16:9'
+aspectRatio: '21:9'
 skillExample:
   group: tactics-and-duels
   order: 4
@@ -27,8 +27,8 @@ vetoNotes:
 media:
   status: ready
   outputKey: cases/bamboo-bridge-duel/output.webp
-  width: 1344
-  height: 756
+  width: 2000
+  height: 857
   alt: Wide-angle ink-and-impasto illustration of two wuxia swordsmen clashing blades in a burst of sparks on a rainy rope suspension bridge over a bamboo ravine
   palettePreview:
     - '#131d22'

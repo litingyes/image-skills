@@ -7,7 +7,7 @@ Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighti
 ## 01. Crimson Vanguard Close-Up
 
 - **Shot:** `extreme-closeup`
-- **Aspect:** `16:9`
+- **Aspect:** `21:9`
 - **Tags:** `heroic-closeup`, `portrait`, `crimson-accent`, `ink-line`, `impasto`
 - **Use when:** Extreme close-up warrior gaze with motion-blurred crimson silk ribbon and blood-ember rim light
 
@@ -31,7 +31,7 @@ Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighti
 ## 02. Blind Blade Monsoon Inn
 
 - **Shot:** `character-portrait`
-- **Aspect:** `16:9`
+- **Aspect:** `21:9`
 - **Tags:** `character-portrait`, `monsoon-night`, `chiaroscuro`, `wuxia`, `ink-line`
 - **Use when:** Moody interior wuxia character scene lit by a single warm oil lamp against cool stormy night rain
 

@@ -3,7 +3,7 @@ title: Blind Blade Monsoon Inn
 summary: Widescreen interior mood study pitting a single bronze oil lamp against monsoon rain and ink-black bamboo outside an ancient timber inn.
 skill: guofeng-ink-epic
 shotType: character-portrait
-aspectRatio: '16:9'
+aspectRatio: '21:9'
 skillExample:
   group: portraits-and-character
   order: 2
@@ -27,9 +27,9 @@ vetoNotes:
 media:
   status: ready
   outputKey: cases/blind-blade-monsoon-inn/output.webp
-  width: 1344
-  height: 756
-  alt: Moody 16:9 ink-and-impasto illustration of a wuxia swordsman beneath a woven bamboo hat resting his hand on a straight sword beside a flickering oil lamp in a rainy inn
+  width: 2000
+  height: 857
+  alt: Moody 21:9 ink-and-impasto illustration of a wuxia swordsman beneath a woven bamboo hat resting his hand on a straight sword beside a flickering oil lamp in a rainy inn
   palettePreview:
     - '#11161b'
     - '#332820'

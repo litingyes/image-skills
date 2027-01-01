@@ -7,7 +7,7 @@ Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighti
 ## 05. Frontier Canyon Archer
 
 - **Shot:** `sweeping-vista`
-- **Aspect:** `16:9`
+- **Aspect:** `21:9`
 - **Tags:** `frontier-vista`, `panorama`, `backlit`, `cavalry`, `dusk-storm`
 - **Use when:** Panoramic extreme wide vista pairing a tiny airborne backlit silhouette against massive cliffs and charging cavalry
 
