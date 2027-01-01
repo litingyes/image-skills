@@ -227,6 +227,37 @@ const isSkills = pathname.startsWith('/skills')
       const timers = new WeakMap<Element, ReturnType<typeof setTimeout>>()
       let lastMessage = ''
 
+      const supportsAnchorPosition =
+        CSS.supports('anchor-name: --a') && CSS.supports('position-area: block-start')
+
+      function placeTipFallback(button: Element, tip: HTMLElement): void {
+        const margin = 8
+        const btnRect = button.getBoundingClientRect()
+        const tipRect = tip.getBoundingClientRect()
+        const prefersAbove = btnRect.top - tipRect.height - margin >= margin
+        const top = prefersAbove ? btnRect.top - tipRect.height - margin : btnRect.bottom + margin
+        const centeredLeft = btnRect.left + btnRect.width / 2 - tipRect.width / 2
+        const maxLeft = Math.max(margin, window.innerWidth - tipRect.width - margin)
+        const left = Math.min(Math.max(margin, centeredLeft), maxLeft)
+        tip.style.top = `${Math.round(top)}px`
+        tip.style.left = `${Math.round(left)}px`
+        tip.setAttribute('data-placement', prefersAbove ? 'top' : 'bottom')
+      }
+
+      function hideTip(tip: HTMLElement): void {
+        tip.textContent = ''
+        tip.style.top = ''
+        tip.style.left = ''
+        tip.removeAttribute('data-placement')
+        if ('hidePopover' in tip) {
+          try {
+            if (tip.matches(':popover-open')) tip.hidePopover()
+          } catch {
+            // Ignore popover state errors.
+          }
+        }
+      }
+
       function report(button: Element, ok: boolean): void {
         const tip = button.nextElementSibling
         if (!(tip instanceof HTMLElement)) return
@@ -240,11 +271,22 @@ const isSkills = pathname.startsWith('/skills')
         if (message === lastMessage) message += '\u00A0'
         lastMessage = message
 
+        if ('showPopover' in tip) {
+          try {
+            if (!tip.matches(':popover-open')) tip.showPopover()
+          } catch {
+            // Ignore popover state errors.
+          }
+        }
+
         tip.textContent = ''
         if (button instanceof HTMLElement) void button.offsetWidth
         button.setAttribute(ok ? 'data-copied' : 'data-failed', '')
         requestAnimationFrame(() => {
           tip.textContent = message
+          if (!supportsAnchorPosition) {
+            placeTipFallback(button, tip)
+          }
         })
 
         timers.set(
@@ -252,7 +294,7 @@ const isSkills = pathname.startsWith('/skills')
           setTimeout(() => {
             button.removeAttribute('data-copied')
             button.removeAttribute('data-failed')
-            tip.textContent = ''
+            hideTip(tip)
           }, 2000),
         )
       }

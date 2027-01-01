@@ -19,15 +19,19 @@ const variantClass =
   variant === 'ghost'
     ? 'h-7 w-7 rounded-full text-muted transition-colors hover:bg-surface-hover hover:text-ink'
     : 'min-h-8 rounded-full bg-surface-hover px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-ink hover:text-ink-inverse'
+
+const anchorName = `--copy-${targetId.replace(/[^a-zA-Z0-9_-]/g, '-')}-${Math.random().toString(36).slice(2, 7)}`
 ---
 
 <span class={`copy-wrap ${extraClass}`}>
   <button
     type="button"
     class={`copy-btn ${variantClass}`}
+    data-variant={variant}
     command="--copy"
     commandfor={targetId}
     aria-label={ariaLabel}
+    style={`anchor-name: ${anchorName}`}
   >
     <svg
       class="icon-copy h-3.5 w-3.5 shrink-0"
@@ -56,5 +60,10 @@ const variantClass =
     </svg>
     {label && <span>{label}</span>}
   </button>
-  <span class="copy-tip" role="status"></span>
+  <span
+    class="copy-tip"
+    role="status"
+    popover="manual"
+    style={`position-anchor: ${anchorName}`}
+  ></span>
 </span>

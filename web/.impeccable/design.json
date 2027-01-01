@@ -408,7 +408,7 @@
       "name": "Copy Button",
       "kind": "button",
       "refersTo": "copy-button",
-      "description": "Tonal pill trigger copying prompts and CLI install commands.",
+      "description": "Monochrome tonal pill trigger copying prompts and CLI commands with a viewport-aware top-layer tooltip.",
       "html": "<button class=\"ds-copy-btn\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg> Copy</button>",
       "css": ".ds-copy-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 9999px; background: var(--surface-hover, #e5e5df); color: var(--text-ink, #111110); font: 500 12px/1 Figtree, sans-serif; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-copy-btn:hover { background: var(--text-ink, #111110); color: var(--surface-canvas, #fafaf9); } .ds-copy-btn:focus-visible { outline: 2px solid #111110; outline-offset: 2px; }"
     },
@@ -473,6 +473,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "3cfbd419f485bd84a424b6ca2fb636fad19aab5b450e4e4285e12e6bb2e12999"
+    "digest": "b8618d7d3b85ad1de4586e36802a373cb3dba0500422d172adabdde3a115e98a"
   }
 }

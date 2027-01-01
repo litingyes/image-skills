@@ -221,11 +221,12 @@ Zero-chrome showcase unit letting photography speak directly.
 
 ### Copy Button (`CopyButton.astro`)
 
-Accessible clipboard trigger powered by Invoker Commands (`command="--copy"`) with click fallback and `role="status"` live feedback bubble.
+Accessible clipboard trigger powered by Invoker Commands (`command="--copy"`) with click fallback and a top-layer `popover="manual"` live feedback tooltip (`role="status"`).
 
 - `tonal` variant: pill button with `bg-surface-hover`, inverting to `bg-ink text-ink-inverse` on hover.
 - `ghost` variant: `28px × 28px` circular icon-only control for compact command capsules.
-- `[data-copied]` swaps copy icon to check icon and tints text `--status-ok`; `[data-failed]` tints text `--status-err`.
+- `[data-copied]` swaps copy icon to check icon in pure monochrome (`tonal` locks to `bg-ink text-ink-inverse`; `ghost` locks to `bg-surface-hover text-ink`); `[data-failed]` keeps monochrome `bg-surface-hover text-ink` while the tooltip reports failure.
+- Tooltip positions automatically via CSS Anchor Positioning (`position-area: block-start` + `flip-block` / span fallbacks) with a JS `getBoundingClientRect()` viewport-clamping fallback where unsupported.
 
 ### Reference vs Replica Comparison Slider (`ComparisonSlider.tsx`)
 
