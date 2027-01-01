@@ -15,6 +15,7 @@ Maintainer and coding-agent guide for `image-skills`. For user-facing installati
 image-skills/
 ├── AGENTS.md                      # Maintainer & coding-agent guide
 ├── skills/                        # 100% self-contained standalone skill packages
+│   ├── guofeng-3d-cg/
 │   ├── guofeng-ink-epic/
 │   ├── image-reverse/
 │   ├── ming-dynasty/

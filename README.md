@@ -18,17 +18,19 @@ npx skills add litingyes/image-skills
 npx skills add litingyes/image-skills --skill song-dynasty
 npx skills add litingyes/image-skills --skill ming-dynasty
 npx skills add litingyes/image-skills --skill guofeng-ink-epic
+npx skills add litingyes/image-skills --skill guofeng-3d-cg
 npx skills add litingyes/image-skills --skill image-reverse
 ```
 
 ## Skills
 
-| Skill                                                    | Axis         | Focus                                                                              | Output Guarantee                                                                                                                                     |
-| -------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`song-dynasty`](./skills/song-dynasty/SKILL.md)         | Era Canon    | Northern & Southern Song costume tailoring and _Yingzao Fashi_ architecture        | Default `9:16` 35mm natural-light analog film with `85/15` celadon/ink restraint; composes cleanly with style skills via `style_override`            |
-| [`ming-dynasty`](./skills/ming-dynasty/SKILL.md)         | Era Canon    | Ming _zhuanghua_ brocade tailoring plus palace, mansion & Jiangnan architecture    | Default `9:16` 35mm natural-light analog film with `75/25` deep-to-gleam sculpted light & anti-Qing guards; composes cleanly via `style_override`    |
-| [`guofeng-ink-epic`](./skills/guofeng-ink-epic/SKILL.md) | Render Style | Dynasty-agnostic `21:9` Chinese historical & wuxia ink-line painterly epic artwork | Bold hand-inked contours + impasto oil shading, `80/20` dark-to-accent restraint (default crimson), full-bleed with zero text/seals; pairs with eras |
-| [`image-reverse`](./skills/image-reverse/SKILL.md)       | Render Style | Pure `style-only` visual DNA extraction from reference images                      | Transfers medium physics, linework, grain, lighting, and palette ratios onto new subjects or `[INSERT SUBJECT]` templates with zero subject bleed    |
+| Skill                                                    | Axis         | Focus                                                                              | Output Guarantee                                                                                                                                       |
+| -------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`song-dynasty`](./skills/song-dynasty/SKILL.md)         | Era Canon    | Northern & Southern Song costume tailoring and _Yingzao Fashi_ architecture        | Default `9:16` 35mm natural-light analog film with `85/15` celadon/ink restraint; composes cleanly with style skills via `style_override`              |
+| [`ming-dynasty`](./skills/ming-dynasty/SKILL.md)         | Era Canon    | Ming _zhuanghua_ brocade tailoring plus palace, mansion & Jiangnan architecture    | Default `9:16` 35mm natural-light analog film with `75/25` deep-to-gleam sculpted light & anti-Qing guards; composes cleanly via `style_override`      |
+| [`guofeng-ink-epic`](./skills/guofeng-ink-epic/SKILL.md) | Render Style | Dynasty-agnostic `21:9` Chinese historical & wuxia ink-line painterly epic artwork | Bold hand-inked contours + impasto oil shading, `80/20` dark-to-accent restraint (default crimson), full-bleed with zero text/seals; pairs with eras   |
+| [`guofeng-3d-cg`](./skills/guofeng-3d-cg/SKILL.md)       | Render Style | Next-gen `16:9` stylized semi-realistic 3D Chinese fantasy & folklore character CG | BJD-cinematic porcelain-SSS faces + realistic silk, filigree, feather & fur, dramatic backlit chiaroscuro, dappled light, optical halation & zero text |
+| [`image-reverse`](./skills/image-reverse/SKILL.md)       | Render Style | Pure `style-only` visual DNA extraction from reference images                      | Transfers medium physics, linework, grain, lighting, and palette ratios onto new subjects or `[INSERT SUBJECT]` templates with zero subject bleed      |
 
 Every `SKILL.md` follows a crisp 4-section contract: **Scope & Boundaries**, **Input Contract**, **Prompt Compiler**, and **Veto Checklist**.
 
@@ -44,6 +46,8 @@ Once installed, invoke a skill directly with your request:
   > Compose `ming-dynasty` architectural and costume canon with `guofeng-ink-epic`: a 21:9 ink-line impasto keyframe of a lone Ming guard bracing on glazed double-eave palace roofs above weathered cinnabar walls in a vermilion dusk storm.
 - **Guofeng ink-line keyframe (`guofeng-ink-epic`):**
   > Create a 21:9 ink-line painterly illustration of a lone Tang-dynasty archer holding a narrow frontier canyon at dusk, wind sweeping a crimson scarf against obsidian cliffs.
+- **Guofeng 3D fantasy CG (`guofeng-3d-cg`):**
+  > Create a 16:9 stylized semi-realistic 3D Chinese fantasy CG portrait of a serene forest spirit maiden with translucent silver-white hair leaning beside a realistic white stag under dappled sunlit mist.
 - **Style-only transfer (`image-reverse`):**
   > Extract only the rendering medium, linework, lighting, and color ratios from this reference image, and apply that style to a quiet neighborhood espresso bar at dawn — zero subject bleed.
 - **Reusable style template (`image-reverse`):**
