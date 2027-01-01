@@ -1,12 +1,12 @@
 # image-skills
 
-Scenario-based, zero-dependency **Agent Skills** for modern AI image generation, paired with a curated universal prompt gallery at **[image-skills.litingyes.dev](https://image-skills.litingyes.dev)** and a Cloudflare R2 asset workflow.
+Scenario-based, zero-dependency **Agent Skills** for modern AI image generation, paired with a curated universal prompt gallery at **[image-skills.litingyes.dev](https://image-skills.litingyes.dev)**.
 
-- **English-first & universal:** Compiles clean natural-language prompts directly usable across modern image generators — no model-dialect fragmentation, no tag soup, no empty buzzwords.
-- **Self-contained skills:** `shared/` acts as the single source of truth for cross-skill rules, and `content/cases/` acts as the single source of truth for curated worked examples. Vite+ pre-commit hooks automatically sync declared primitives/checklists into `skills/<slug>/references/shared/` and generate progressive-disclosure `skills/<slug>/references/examples/` (`INDEX.md` + split group files) so every skill works standalone with lean context loading.
-- **Static gallery + Docs:** Astro 7 + Tailwind CSS v4 + Preact islands deployed to Cloudflare Workers Static Assets, with images hosted on Cloudflare R2 to keep the Git repository lightweight.
+- **English-first & universal:** Clean natural-language prompts usable across modern image generators — no model-dialect fragmentation, no tag soup, no empty buzzwords.
+- **Self-contained & progressive:** Each skill works standalone with bundled rules and 10 curated worked examples loaded on demand to keep agent context lean.
+- **Curated gallery & audits:** Browse rendered showcases, prompt breakdowns, veto checklists, and side-by-side comparisons at **[image-skills.litingyes.dev](https://image-skills.litingyes.dev)**.
 
-## Install Skills
+## Install
 
 Install the entire pack or a single standalone skill:
 
@@ -19,7 +19,7 @@ npx skills add litingyes/image-skills --skill guofeng-ink-epic
 npx skills add litingyes/image-skills --skill image-reverse
 ```
 
-## MVP Skills
+## Skills
 
 | Skill                                                    | Focus                                                                                   | Output Guarantee                                                                                                                      |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,84 +28,22 @@ npx skills add litingyes/image-skills --skill image-reverse
 
 Every `SKILL.md` follows a crisp 4-section contract: **Trigger & Anti-Trigger**, **Input Contract**, **Prompt Compiler**, and **Veto Checklist**.
 
-## Repository Layout
+## Example Prompts
 
-```text
-image-skills/
-├── config/storage.json            # Cloudflare R2 bucket, accountId, and CDN domain defaults
-├── shared/                        # Single source of truth for cross-skill rules
-│   ├── primitives/                # camera-framing, dramatic-lighting, composition-depth
-│   └── veto-checklists/           # universal-anti-slop
-├── skills/                        # 100% self-contained standalone skill packages
-│   ├── guofeng-ink-epic/
-│   └── image-reverse/
-├── content/cases/                 # Single data source for gallery showcase & veto audits
-├── evals/triggers.json            # Positive and near-miss negative trigger suites
-├── scripts/                       # sync-skills, check-evals, upload-asset (WebP/AVIF -> R2)
-├── web/                           # Astro 7 + Tailwind v4 + Preact gallery (Cloudflare Workers)
-├── vite.config.ts                 # Vite+ fmt (Oxfmt), lint (Oxlint), and staged git hooks
-└── LICENSE                        # MIT (Code & Skills)
-```
+Once installed, trigger a skill directly with natural language:
 
-## Development & Git Hooks (`vite-plus`)
+- **Guofeng ink-line keyframe (`guofeng-ink-epic`):**
+  > Create a widescreen ink-line painterly illustration of a lone Tang-dynasty archer holding a narrow frontier canyon at dusk, wind sweeping a crimson scarf against obsidian cliffs.
+- **Style-only transfer (`image-reverse`):**
+  > Reverse-engineer the rendering medium, lighting, and color palette of this reference image, and apply only that style to a quiet neighborhood espresso bar at dawn — zero subject bleed.
+- **Diff revision (`image-reverse`):**
+  > Compare my generated replica against the original reference image, lock what already matches in a Preserve-List, and give me a surgical Delta Patch to fix the mismatched framing and shadow depth.
 
-This repository uses **Vite+ (`vp`)** for formatting, linting, and native Git pre-commit hooks (`vp staged` via `pnpm prepare`):
+## Contributing & Maintenance
 
-```bash
-pnpm install        # Installs deps and enables .vite-hooks/pre-commit via `vp config`
-pnpm run check      # Runs Oxfmt format check + Oxlint
-pnpm run fmt        # Formats repository files with Oxfmt
-pnpm run skills:sync  # Manually syncs shared/ and content/cases/ -> skills/*/references/{shared,examples}/
-pnpm run skills:eval  # Validates skill structure, links, sync freshness, example anchors, triggers, and prompts
-```
-
-On commit, `vp staged` automatically:
-
-1. Syncs and stages `skills/*/references/shared/` and `skills/*/references/examples/` whenever any file under `shared/`, `skills/`, or `content/cases/` changes.
-2. Runs `vp check --fix` across staged code, config, JSON, CSS, YAML, and Markdown files.
-
-## Cloudflare R2 Asset Pipeline
-
-Gallery images are stored in Cloudflare R2 bucket **`image-skills`** and served via **`https://cdn.image-skills.litingyes.dev`** (configured in `config/storage.json`; edge caching is handled by the R2 custom domain).
-
-1. Authenticate with Cloudflare once using `cf` (reuses the same login used to deploy Workers — no R2 S3 API keys or `.env` needed locally):
-
-```bash
-pnpm exec cf auth login
-```
-
-_(For headless or CI uploads, set `CLOUDFLARE_API_TOKEN` instead — see `.env.example`.)_
-
-2. Encode and upload a local rendered image (auto-rotated, EXIF stripped, 2000px WebP + AVIF + 800px thumbnail):
-
-```bash
-# Test encoding and print target R2 keys and CDN URLs locally (no login required)
-pnpm asset:upload path/to/render.png --case crimson-vanguard-closeup --dry-run
-
-# Upload all 3 variants directly to R2 via `cf r2 objects put`
-pnpm asset:upload path/to/render.png --case crimson-vanguard-closeup
-
-# Upload a reference image for image-reverse comparison sliders
-pnpm asset:upload path/to/ref.png --case ink-epic-style-transfer --role reference
-```
-
-3. Paste the printed `media:` fields into `content/cases/<case-slug>.md`. The gallery reads `https://cdn.image-skills.litingyes.dev` directly from `config/storage.json` (overridable via `PUBLIC_ASSET_BASE_URL`).
-
-## Gallery Site (Astro + Cloudflare Workers)
-
-Static Workers deployment is configured in [`web/cloudflare.config.ts`](./web/cloudflare.config.ts) and published via `cf deploy ./dist`:
-
-```bash
-pnpm run dev        # Start local Astro dev server
-pnpm run build      # Build static site into web/dist/
-pnpm run preview    # Preview the built site locally
-
-# Deploy static assets to Cloudflare Workers with cf
-pnpm run deploy
-# Or directly: pnpm --filter @image-skills/web run deploy
-```
+For repository layout, skill syncing and evals, and gallery maintenance, see [AGENTS.md](./AGENTS.md).
 
 ## License
 
 - **Code & Skills (`skills/`, `scripts/`, `web/`):** Licensed under the [MIT License](./LICENSE).
-- **Prompts & Gallery Media (`content/`, R2-hosted showcase imagery):** Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (attribution required with a link back to this repository).
+- **Prompts & Gallery Media (`content/`, showcase imagery):** Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (attribution required with a link back to this repository).
