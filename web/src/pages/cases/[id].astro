@@ -28,19 +28,26 @@ const outputAvifUrl = resolveMediaUrl(deriveAvifKey(data.media.outputKey))
 const referenceUrl = resolveMediaUrl(data.media.referenceKey)
 const showSlider = Boolean(outputUrl && referenceUrl)
 const paletteGradient = buildPaletteGradient(data.media.palettePreview)
-const palettePreview = data.media.palettePreview ?? ['#0d0d10', '#3a342c', '#c29b57', '#c93b2b']
+const palettePreview = data.media.palettePreview ?? ['#171715', '#2a2a27', '#5d5d57', '#9c9c94']
 const uploadHint = `pnpm asset:upload path/to/image.png --case ${entry.id}`
 const skillInstallCmd = `npx skills add litingyes/image-skills --skill ${data.skill}`
 const lightboxId = `lightbox-${entry.id}`
+
+function padIndex(n: number): string {
+  return String(n + 1).padStart(2, '0')
+}
 ---
 
 <BaseLayout title={`${data.title} — image-skills`} description={data.summary}>
-  <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs text-ash">
-    <a href="/" class="transition hover:text-ink">
+  <nav
+    aria-label="Breadcrumb"
+    class="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs text-muted"
+  >
+    <a href="/" class="transition-colors hover:text-ink">
       Gallery
     </a>
     <span aria-hidden="true">/</span>
-    <a href={`/skills/${data.skill}`} class="text-crimson transition hover:text-ink">
+    <a href={`/skills/${data.skill}`} class="transition-colors hover:text-ink">
       {data.skill}
     </a>
     <span aria-hidden="true">/</span>
@@ -48,25 +55,26 @@ const lightboxId = `lightbox-${entry.id}`
   </nav>
 
   <header class="mb-8 space-y-4">
-    <div class="flex flex-wrap items-center gap-2">
+    <h1 class="font-display text-[clamp(2rem,4vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink text-balance">
+      {data.title}
+    </h1>
+
+    <p class="max-w-3xl text-[1.03125rem] leading-relaxed text-muted">{data.summary}</p>
+
+    <div class="filter-pills pt-1">
       <a
         href={`/skills/${data.skill}`}
-        class="rounded-full border border-crimson/50 bg-crimson/15 px-3 py-0.5 font-mono text-xs text-ink transition hover:border-crimson"
+        class="pill-control rounded-full bg-ink px-3.5 py-1.5 font-mono text-xs font-medium text-ink-inverse transition-opacity hover:opacity-85"
       >
         {data.skill}
       </a>
-      <span class="rounded-full border border-line bg-surface px-3 py-0.5 text-xs capitalize text-ash">
+      <span class="rounded-full bg-surface px-3.5 py-1.5 text-xs font-medium capitalize text-muted">
         {data.shotType.replaceAll('-', ' ')}
       </span>
-      <span class="rounded-full border border-line bg-surface px-3 py-0.5 font-mono text-xs text-ash">
+      <span class="rounded-full bg-surface px-3.5 py-1.5 font-mono text-xs text-muted">
         {data.aspectRatio}
       </span>
     </div>
-
-    <h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
-      {data.title}
-    </h1>
-    <p class="max-w-3xl text-base leading-relaxed text-ash sm:text-lg">{data.summary}</p>
   </header>
 
   <section class="mb-10">
@@ -82,7 +90,7 @@ const lightboxId = `lightbox-${entry.id}`
     ) : outputUrl ? (
       <div class="space-y-3">
         <div
-          class="overflow-hidden rounded-xl border border-line bg-canvas"
+          class="overflow-hidden rounded-[12px] bg-surface"
           style={{ aspectRatio: aspectRatioToCss(data.aspectRatio) }}
         >
           <picture>
@@ -103,9 +111,24 @@ const lightboxId = `lightbox-${entry.id}`
             id={`open-${lightboxId}`}
             command="show-modal"
             commandfor={lightboxId}
-            class="cursor-pointer rounded-md border border-line bg-surface px-3 py-1.5 font-mono text-xs text-ink transition hover:border-bronze hover:text-bronze"
+            class="pill-control inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-surface px-4 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-ink hover:text-ink-inverse"
           >
-            Inspect full frame
+            <svg
+              class="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m15 3 6 6"></path>
+              <path d="M9 21 3 15"></path>
+              <path d="M21 3v6h-6"></path>
+              <path d="M3 21v-6h6"></path>
+            </svg>
+            <span>Inspect full frame</span>
           </button>
         </div>
         <LightboxDialog
@@ -117,19 +140,19 @@ const lightboxId = `lightbox-${entry.id}`
       </div>
     ) : (
       <div
-        class="flex w-full flex-col justify-between gap-6 rounded-xl border border-line p-6 sm:p-8"
+        class="flex w-full flex-col justify-between gap-6 rounded-[12px] p-6 sm:p-8"
         style={{
           aspectRatio: aspectRatioToCss(data.aspectRatio),
           backgroundImage: paletteGradient,
         }}
       >
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <span class="rounded border border-bronze/50 bg-canvas/70 px-3 py-1 font-mono text-xs text-bronze backdrop-blur-sm">
+          <span class="rounded-full bg-black/65 px-3 py-1 font-mono text-xs text-white">
             Media pending upload to Cloudflare R2
           </span>
-          <div class="flex items-center gap-2" aria-label="Target palette swatches">
+          <div class="flex flex-wrap items-center gap-2" aria-label="Target palette swatches">
             {palettePreview.map((hex) => (
-              <span class="flex items-center gap-1.5 rounded border border-white/15 bg-canvas/70 px-2 py-0.5 font-mono text-[11px] text-ink/90 backdrop-blur-sm">
+              <span class="flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 font-mono text-[11px] text-white">
                 <span class="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: hex }}></span>
                 {hex}
               </span>
@@ -137,13 +160,13 @@ const lightboxId = `lightbox-${entry.id}`
           </div>
         </div>
 
-        <div class="max-w-2xl space-y-2 rounded-lg border border-line/90 bg-canvas/80 p-4 backdrop-blur-sm">
-          <p class="text-xs text-ash">
+        <div class="max-w-2xl space-y-2 rounded-xl bg-black/75 p-4 text-white backdrop-blur-sm">
+          <p class="text-xs text-white/75">
             Upload the rendered image to bucket <code>image-skills</code> and set{' '}
             <code>media.status: ready</code>:
           </p>
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <code id="case-upload-cmd" class="font-mono text-xs text-ink sm:text-sm">
+            <code id="case-upload-cmd" class="font-mono text-xs text-white sm:text-sm">
               {uploadHint}
             </code>
             <CopyButton
@@ -152,22 +175,18 @@ const lightboxId = `lightbox-${entry.id}`
               ariaLabel="Copy R2 asset upload command"
             />
           </div>
-          {data.comparison && (
-            <p class="pt-1 text-xs text-bronze">
-              Upload a reference image with <code>--role reference</code> to enable the interactive
-              Reference vs Replica slider.
-            </p>
-          )}
         </div>
       </div>
     )}
   </section>
 
-  <div class="grid gap-8 lg:grid-cols-[1.55fr_1fr]">
+  <div class="grid gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-10">
     <div class="space-y-8">
-      <section class="rounded-xl border border-line bg-surface p-6">
+      <section class="rounded-2xl bg-surface p-6 sm:p-7">
         <div class="mb-4 flex items-center justify-between gap-3">
-          <h2 class="font-display text-2xl font-semibold text-ink">Universal Compiled Prompt</h2>
+          <h2 class="font-display text-2xl font-medium tracking-[-0.02em] text-ink">
+            Universal Compiled Prompt
+          </h2>
           <CopyButton
             targetId="compiled-prompt-text"
             label="Copy prompt"
@@ -176,40 +195,48 @@ const lightboxId = `lightbox-${entry.id}`
         </div>
         <p
           id="compiled-prompt-text"
-          class="whitespace-pre-wrap rounded-lg border border-line bg-canvas p-4 font-mono text-sm leading-relaxed text-ink/95"
+          class="whitespace-pre-wrap rounded-xl bg-canvas p-5 font-mono text-[0.84375rem] leading-[1.7] text-ink"
         >
           {data.prompt}
         </p>
       </section>
 
       {data.comparison && (
-        <section class="rounded-xl border border-bronze/35 bg-surface p-6 space-y-5">
-          <h2 class="font-display text-2xl font-semibold text-ink">Diff-Revision Snapshot</h2>
-          <div>
-            <h3 class="mb-2 font-mono text-xs uppercase tracking-widest text-bronze">
+        <section class="space-y-6 rounded-2xl bg-surface p-6 sm:p-7">
+          <h2 class="font-display text-2xl font-medium tracking-[-0.02em] text-ink">
+            Diff-Revision Snapshot
+          </h2>
+          <div class="space-y-3">
+            <h3 class="font-sans text-sm font-semibold text-ink">
               Preserve-List (Locked Verbatim)
             </h3>
-            <ul class="space-y-2 text-sm text-ink/90">
-              {data.comparison.preserveList.map((item) => (
-                <li class="flex gap-2.5">
-                  <span class="mt-1 text-bronze" aria-hidden="true">
-                    &#9670;
-                  </span>
+            <ul class="space-y-2.5 text-[0.9375rem] leading-relaxed text-ink">
+              {data.comparison.preserveList.map((item, idx) => (
+                <li class="flex gap-3">
+                  <span class="mt-0.5 shrink-0 font-mono text-xs text-muted">{padIndex(idx)}</span>
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div>
-            <h3 class="mb-2 font-mono text-xs uppercase tracking-widest text-crimson">
-              Surgical Delta Patch Notes
-            </h3>
-            <ul class="space-y-2 text-sm text-ink/90">
+          <div class="space-y-3 border-t border-hairline pt-5">
+            <h3 class="font-sans text-sm font-semibold text-ink">Surgical Delta Patch Notes</h3>
+            <ul class="space-y-2.5 text-[0.9375rem] leading-relaxed text-ink">
               {data.comparison.deltaNotes.map((item) => (
-                <li class="flex gap-2.5">
-                  <span class="mt-1 text-crimson" aria-hidden="true">
-                    &rarr;
-                  </span>
+                <li class="flex gap-3">
+                  <svg
+                    class="mt-1.5 h-3.5 w-3.5 shrink-0 text-muted"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
                   <span>{item}</span>
                 </li>
               ))}
@@ -218,27 +245,42 @@ const lightboxId = `lightbox-${entry.id}`
         </section>
       )}
 
-      <article class="prose-ink rounded-xl border border-line bg-surface p-6">
+      <article class="prose-gallery rounded-2xl bg-surface p-6 sm:p-8">
         <Content />
       </article>
     </div>
 
     <aside class="space-y-6">
-      <section class="rounded-xl border border-line bg-surface p-5 space-y-3">
-        <h2 class="font-display text-xl font-semibold text-ink">Install This Skill</h2>
-        <p class="text-sm text-ash">
-          Self-contained directory with synced shared references bundled automatically.
+      <section class="space-y-3.5 rounded-2xl bg-surface p-6">
+        <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
+          Install This Skill
+        </h2>
+        <p class="text-sm leading-relaxed text-muted">
+          Standalone directory with synced shared primitives bundled automatically.
         </p>
-        <div class="rounded-lg border border-line bg-canvas p-3">
+        <div class="space-y-3 rounded-xl bg-canvas p-3.5">
           <code id="case-skill-install" class="block break-all font-mono text-xs text-ink">
             {skillInstallCmd}
           </code>
-          <div class="mt-3 flex items-center justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
             <a
               href={`/skills/${data.skill}`}
-              class="text-xs text-bronze underline underline-offset-4 hover:text-ink"
+              class="inline-flex items-center gap-1 text-xs font-medium text-ink underline decoration-hairline underline-offset-4 transition-colors hover:decoration-ink"
             >
-              Read SKILL.md &rarr;
+              <span>Read SKILL.md</span>
+              <svg
+                class="h-3 w-3"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
             </a>
             <CopyButton
               targetId="case-skill-install"
@@ -249,42 +291,67 @@ const lightboxId = `lightbox-${entry.id}`
         </div>
       </section>
 
-      <section class="rounded-xl border border-line bg-surface p-5 space-y-3">
-        <h2 class="font-display text-xl font-semibold text-ink">Prompt Breakdown</h2>
-        <ul class="space-y-2.5 text-sm leading-relaxed text-ink/90">
-          {data.breakdown.map((item) => (
-            <li class="flex gap-2.5">
-              <span
-                class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-bronze"
-                aria-hidden="true"
-              ></span>
+      <section class="space-y-3.5 rounded-2xl bg-surface p-6">
+        <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
+          Prompt Breakdown
+        </h2>
+        <ol class="space-y-3 text-sm leading-relaxed text-ink">
+          {data.breakdown.map((item, idx) => (
+            <li class="flex gap-3">
+              <span class="mt-0.5 shrink-0 font-mono text-xs text-muted">{padIndex(idx)}</span>
               <span>{item}</span>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
 
-      <section class="rounded-xl border border-line bg-surface p-5 space-y-3">
-        <h2 class="font-display text-xl font-semibold text-ink">Veto Audit Checks</h2>
-        <ul class="space-y-2.5 text-sm leading-relaxed text-ink/90">
+      <section class="space-y-3.5 rounded-2xl bg-surface p-6">
+        <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
+          Veto Audit Checks
+        </h2>
+        <ul class="space-y-3 text-sm leading-relaxed text-ink">
           {data.vetoNotes.map((item) => (
             <li class="flex gap-2.5">
-              <span class="mt-0.5 font-mono text-xs text-crimson" aria-hidden="true">
-                [!]
-              </span>
+              <svg
+                class="mt-1 h-4 w-4 shrink-0 text-status-ok"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 6 9 17l-5-5"></path>
+              </svg>
               <span>{item}</span>
             </li>
           ))}
         </ul>
       </section>
 
-      <section class="rounded-xl border border-line bg-surface p-5">
-        <h2 class="mb-3 font-mono text-xs uppercase tracking-widest text-ash">Tags</h2>
-        <div class="flex flex-wrap gap-1.5">
+      {data.media.palettePreview && data.media.palettePreview.length > 0 && (
+        <section class="space-y-3 rounded-2xl bg-surface p-6">
+          <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">Palette</h2>
+          <div class="grid grid-cols-2 gap-2">
+            {data.media.palettePreview.map((hex) => (
+              <span class="flex items-center gap-2 rounded-lg bg-canvas px-2.5 py-2 font-mono text-xs text-ink">
+                <span
+                  class="h-3.5 w-3.5 shrink-0 rounded-full border border-hairline"
+                  style={{ backgroundColor: hex }}
+                ></span>
+                {hex}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section class="space-y-3 rounded-2xl bg-surface p-6">
+        <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">Tags</h2>
+        <div class="filter-pills">
           {data.tags.map((tag) => (
-            <span class="rounded border border-line bg-canvas px-2.5 py-1 text-xs text-ash">
-              #{tag}
-            </span>
+            <span class="rounded-full bg-canvas px-3 py-1 text-xs text-muted">#{tag}</span>
           ))}
         </div>
       </section>

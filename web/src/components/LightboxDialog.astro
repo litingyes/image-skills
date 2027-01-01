@@ -14,22 +14,22 @@ const titleId = `${id}-title`
   id={id}
   closedby="any"
   aria-labelledby={titleId}
-  class="m-auto max-h-[92svh] w-[min(94vw,1280px)] overflow-auto rounded-xl border border-line bg-canvas p-0 text-ink shadow-2xl"
+  class="m-auto max-h-[92svh] w-[min(94vw,1320px)] overflow-auto rounded-2xl bg-elevated p-0 text-ink shadow-2xl"
 >
-  <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
-    <h1 id={titleId} class="font-display text-lg font-semibold text-ink">
+  <div class="flex items-center justify-between gap-4 border-b border-hairline px-5 py-3.5">
+    <h2 id={titleId} class="font-display text-lg font-semibold tracking-[-0.02em] text-ink">
       {title}
-    </h1>
+    </h2>
     <form method="dialog">
       <button
         type="submit"
-        class="cursor-pointer rounded-md border border-line bg-surface-elevated px-3 py-1.5 text-xs font-medium text-ink transition hover:border-bronze hover:text-bronze"
+        class="pill-control cursor-pointer rounded-full bg-surface px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
       >
         Close
       </button>
     </form>
   </div>
-  <div class="flex items-center justify-center bg-black/50 p-3 sm:p-5">
-    <img src={imageUrl} alt={alt} class="max-h-[78svh] w-auto rounded object-contain" />
+  <div class="flex items-center justify-center bg-[#0c0c0b] p-3 sm:p-6">
+    <img src={imageUrl} alt={alt} class="max-h-[78svh] w-auto rounded-lg object-contain" />
   </div>
 </dialog>

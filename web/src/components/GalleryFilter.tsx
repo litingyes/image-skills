@@ -9,6 +9,7 @@ export type GalleryCaseItem = {
   aspectRatio: string
   tags: string[]
   alt: string
+  focalPosition: string
   outputUrl: string | null
   thumbUrl: string | null
   avifUrl: string | null
@@ -19,248 +20,324 @@ export type GalleryCaseItem = {
 
 interface Props {
   cases: GalleryCaseItem[]
-  skills: string[]
-  shotTypes: string[]
-  tags: string[]
 }
 
 function formatLabel(value: string): string {
-  return value.replaceAll('-', ' ')
+  const spaced = value.replaceAll('-', ' ')
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1)
 }
 
-function ratioStyle(aspectRatio: string): string {
-  const parts = aspectRatio.split(':').map((n) => Number(n.trim()))
-  if (parts.length === 2 && parts[0] > 0 && parts[1] > 0) {
-    return `${parts[0]} / ${parts[1]}`
-  }
-  return '16 / 9'
-}
-
-export default function GalleryFilter({ cases, skills, shotTypes, tags }: Props) {
+export default function GalleryFilter({ cases }: Props) {
   const [selectedSkill, setSelectedSkill] = useState<string>('all')
   const [selectedShot, setSelectedShot] = useState<string>('all')
   const [selectedTag, setSelectedTag] = useState<string>('all')
 
-  const filtered = useMemo(() => {
-    return cases.filter((item) => {
-      if (selectedSkill !== 'all' && item.skill !== selectedSkill) return false
-      if (selectedShot !== 'all' && item.shotType !== selectedShot) return false
-      if (selectedTag !== 'all' && !item.tags.includes(selectedTag)) return false
-      return true
-    })
-  }, [cases, selectedSkill, selectedShot, selectedTag])
+  const skillOptions = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const item of cases) {
+      counts.set(item.skill, (counts.get(item.skill) ?? 0) + 1)
+    }
+    return [...counts.entries()]
+      .filter(([, count]) => count > 0)
+      .sort(([a], [b]) => a.localeCompare(b))
+  }, [cases])
 
-  const hasFilters = selectedSkill !== 'all' || selectedShot !== 'all' || selectedTag !== 'all'
+  const skillScoped = useMemo(() => {
+    return selectedSkill === 'all' ? cases : cases.filter((item) => item.skill === selectedSkill)
+  }, [cases, selectedSkill])
+
+  const shotOptions = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const item of skillScoped) {
+      counts.set(item.shotType, (counts.get(item.shotType) ?? 0) + 1)
+    }
+    return [...counts.entries()]
+      .filter(([, count]) => count > 0)
+      .sort(([a], [b]) => a.localeCompare(b))
+  }, [skillScoped])
+
+  const shotScoped = useMemo(() => {
+    return selectedShot === 'all'
+      ? skillScoped
+      : skillScoped.filter((item) => item.shotType === selectedShot)
+  }, [skillScoped, selectedShot])
+
+  const sharedTagOptions = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const item of shotScoped) {
+      for (const tag of item.tags) {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1)
+      }
+    }
+    return [...counts.entries()]
+      .filter(([, count]) => count >= 2)
+      .sort(([a], [b]) => a.localeCompare(b))
+  }, [shotScoped])
+
+  const filtered = useMemo(() => {
+    return selectedTag === 'all'
+      ? shotScoped
+      : shotScoped.filter((item) => item.tags.includes(selectedTag))
+  }, [shotScoped, selectedTag])
+
+  const rows = useMemo(() => {
+    const grouped: GalleryCaseItem[][] = []
+    for (let i = 0; i < filtered.length; i += 2) {
+      grouped.push(filtered.slice(i, i + 2))
+    }
+    return grouped
+  }, [filtered])
+
+  const showSkillBar = skillOptions.length >= 2
+  const showShotBar = selectedSkill !== 'all' && shotOptions.length >= 2
+  const showTagBar = sharedTagOptions.length >= 2
+  const hasSecondaryFilters = selectedShot !== 'all' || selectedTag !== 'all'
+
+  function selectSkill(next: string): void {
+    setSelectedSkill(next)
+    setSelectedShot('all')
+    setSelectedTag('all')
+  }
+
+  function selectShot(next: string): void {
+    setSelectedShot(next)
+    setSelectedTag('all')
+  }
 
   return (
-    <section aria-label="Curated prompt gallery" class="space-y-8">
-      <div class="rounded-xl border border-line bg-surface/80 p-5">
-        <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div class="space-y-4">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="mr-2 font-mono text-xs uppercase tracking-widest text-ash">Skill</span>
-              <button
-                type="button"
-                onClick={() => setSelectedSkill('all')}
-                class={`cursor-pointer rounded-full border px-3 py-1 text-xs transition ${
-                  selectedSkill === 'all'
-                    ? 'border-crimson bg-crimson/20 text-ink'
-                    : 'border-line text-ash hover:border-bronze/60 hover:text-ink'
+    <section aria-label="Showcase gallery" class="space-y-6">
+      <div class="flex flex-col gap-5 pt-2 md:flex-row md:items-end md:justify-between md:gap-8">
+        <h1 class="font-display text-[clamp(1.85rem,3vw,2.35rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink text-balance">
+          Universal prompts, proven in full bleed.
+        </h1>
+
+        {showSkillBar && (
+          <div class="filter-pills shrink-0" role="group" aria-label="Filter by skill">
+            <button
+              type="button"
+              aria-pressed={selectedSkill === 'all'}
+              onClick={() => selectSkill('all')}
+              class={`pill-control cursor-pointer rounded-full px-3.5 py-2 text-[0.78125rem] font-medium transition-colors ${
+                selectedSkill === 'all'
+                  ? 'bg-ink text-ink-inverse'
+                  : 'bg-surface text-muted hover:bg-surface-hover hover:text-ink'
+              }`}
+            >
+              All
+              <span
+                class={`ml-1.5 font-mono text-[0.6875rem] ${
+                  selectedSkill === 'all' ? 'text-ink-inverse/85' : 'text-muted'
                 }`}
               >
-                All skills
-              </button>
-              {skills.map((skill) => (
-                <button
-                  key={skill}
-                  type="button"
-                  onClick={() => setSelectedSkill(skill)}
-                  class={`cursor-pointer rounded-full border px-3 py-1 font-mono text-xs transition ${
-                    selectedSkill === skill
-                      ? 'border-crimson bg-crimson/20 text-ink'
-                      : 'border-line text-ash hover:border-bronze/60 hover:text-ink'
+                {cases.length}
+              </span>
+            </button>
+            {skillOptions.map(([skill, count]) => (
+              <button
+                key={skill}
+                type="button"
+                aria-pressed={selectedSkill === skill}
+                onClick={() => selectSkill(skill)}
+                class={`pill-control cursor-pointer rounded-full px-3.5 py-2 font-mono text-[0.75rem] font-medium transition-colors ${
+                  selectedSkill === skill
+                    ? 'bg-ink text-ink-inverse'
+                    : 'bg-surface text-muted hover:bg-surface-hover hover:text-ink'
+                }`}
+              >
+                {skill}
+                <span
+                  class={`ml-1.5 text-[0.6875rem] ${
+                    selectedSkill === skill ? 'text-ink-inverse/85' : 'text-muted'
                   }`}
                 >
-                  {skill}
-                </button>
-              ))}
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="mr-2 font-mono text-xs uppercase tracking-widest text-ash">Shot</span>
-              <button
-                type="button"
-                onClick={() => setSelectedShot('all')}
-                class={`cursor-pointer rounded-full border px-3 py-1 text-xs transition ${
-                  selectedShot === 'all'
-                    ? 'border-bronze bg-bronze/15 text-ink'
-                    : 'border-line text-ash hover:border-bronze/60 hover:text-ink'
-                }`}
-              >
-                All shots
+                  {count}
+                </span>
               </button>
-              {shotTypes.map((shot) => (
+            ))}
+          </div>
+        )}
+      </div>
+
+      {(showShotBar || showTagBar) && (
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-4">
+          <div class="filter-pills" role="group" aria-label="Refine visible cases">
+            {showShotBar && (
+              <>
                 <button
-                  key={shot}
                   type="button"
-                  onClick={() => setSelectedShot(shot)}
-                  class={`cursor-pointer rounded-full border px-3 py-1 text-xs capitalize transition ${
-                    selectedShot === shot
-                      ? 'border-bronze bg-bronze/15 text-ink'
-                      : 'border-line text-ash hover:border-bronze/60 hover:text-ink'
+                  aria-pressed={selectedShot === 'all'}
+                  onClick={() => selectShot('all')}
+                  class={`pill-control cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                    selectedShot === 'all'
+                      ? 'bg-ink text-ink-inverse'
+                      : 'bg-surface text-muted hover:bg-surface-hover hover:text-ink'
                   }`}
                 >
-                  {formatLabel(shot)}
+                  All shots
+                  <span
+                    class={`ml-1.5 font-mono text-[0.6875rem] ${
+                      selectedShot === 'all' ? 'text-ink-inverse/85' : 'text-muted'
+                    }`}
+                  >
+                    {skillScoped.length}
+                  </span>
                 </button>
-              ))}
-            </div>
+                {shotOptions.map(([shot, count]) => (
+                  <button
+                    key={shot}
+                    type="button"
+                    aria-pressed={selectedShot === shot}
+                    onClick={() => selectShot(shot)}
+                    class={`pill-control cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                      selectedShot === shot
+                        ? 'bg-ink text-ink-inverse'
+                        : 'bg-surface text-muted hover:bg-surface-hover hover:text-ink'
+                    }`}
+                  >
+                    {formatLabel(shot)}
+                    <span
+                      class={`ml-1.5 font-mono text-[0.6875rem] ${
+                        selectedShot === shot ? 'text-ink-inverse/85' : 'text-muted'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                ))}
+              </>
+            )}
 
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="mr-2 font-mono text-xs uppercase tracking-widest text-ash">Tag</span>
-              <button
-                type="button"
-                onClick={() => setSelectedTag('all')}
-                class={`cursor-pointer rounded-full border px-2.5 py-1 text-xs transition ${
-                  selectedTag === 'all'
-                    ? 'border-ink/40 bg-surface-elevated text-ink'
-                    : 'border-line text-ash hover:border-bronze/60 hover:text-ink'
-                }`}
-              >
-                All tags
-              </button>
-              {tags.map((tag) => (
+            {showTagBar &&
+              sharedTagOptions.map(([tag, count]) => (
                 <button
                   key={tag}
                   type="button"
-                  onClick={() => setSelectedTag(tag)}
-                  class={`cursor-pointer rounded-full border px-2.5 py-1 text-xs transition ${
+                  aria-pressed={selectedTag === tag}
+                  onClick={() => setSelectedTag(selectedTag === tag ? 'all' : tag)}
+                  class={`pill-control cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                     selectedTag === tag
-                      ? 'border-ink/40 bg-surface-elevated text-ink'
-                      : 'border-line text-ash hover:border-bronze/60 hover:text-ink'
+                      ? 'bg-ink text-ink-inverse'
+                      : 'bg-surface text-muted hover:bg-surface-hover hover:text-ink'
                   }`}
                 >
                   #{tag}
+                  <span
+                    class={`ml-1.5 font-mono text-[0.6875rem] ${
+                      selectedTag === tag ? 'text-ink-inverse/85' : 'text-muted'
+                    }`}
+                  >
+                    {count}
+                  </span>
                 </button>
               ))}
-            </div>
           </div>
 
-          <div class="flex items-center gap-4 border-t border-line pt-4 lg:border-t-0 lg:pt-0">
-            <span class="font-mono text-xs text-ash">
-              {filtered.length} / {cases.length} cases
-            </span>
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedSkill('all')
-                  setSelectedShot('all')
-                  setSelectedTag('all')
-                }}
-                class="cursor-pointer rounded border border-line px-2.5 py-1 text-xs text-bronze transition hover:border-bronze hover:text-ink"
-              >
-                Clear filters
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {filtered.length === 0 ? (
-        <div class="rounded-xl border border-dashed border-line bg-surface/50 px-6 py-16 text-center">
-          <p class="font-display text-xl text-ink">No gallery cases match those filters.</p>
-          <p class="mt-2 text-sm text-ash">Try resetting the skill, shot type, or tag filter.</p>
-        </div>
-      ) : (
-        <div class="grid gap-6 md:grid-cols-2">
-          {filtered.map((item, index) => (
-            <article
-              key={item.id}
-              class="group overflow-hidden rounded-xl border border-line bg-surface transition hover:border-bronze/50"
+          {hasSecondaryFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedShot('all')
+                setSelectedTag('all')
+              }}
+              class="cursor-pointer font-mono text-xs text-muted underline decoration-hairline underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
             >
-              <a href={`/cases/${item.id}`} class="block">
-                <div
-                  class="relative w-full overflow-hidden border-b border-line bg-canvas"
-                  style={{ aspectRatio: ratioStyle(item.aspectRatio) }}
-                >
-                  {item.outputUrl ? (
-                    <picture>
-                      {item.avifUrl && <source srcset={item.avifUrl} type="image/avif" />}
-                      <img
-                        src={item.thumbUrl || item.outputUrl}
-                        alt={item.alt}
-                        fetchpriority={index === 0 ? 'high' : undefined}
-                        loading={index === 0 ? undefined : 'lazy'}
-                        class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
-                      />
-                    </picture>
-                  ) : (
-                    <div
-                      class="flex h-full w-full flex-col justify-between p-5"
-                      style={{ backgroundImage: item.paletteGradient }}
-                    >
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="rounded border border-ink/20 bg-canvas/55 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-ink/90 backdrop-blur-sm">
-                          {item.aspectRatio}
-                        </span>
-                        <span class="rounded border border-bronze/40 bg-canvas/60 px-2.5 py-0.5 font-mono text-[11px] text-bronze backdrop-blur-sm">
-                          Awaiting R2 upload
-                        </span>
-                      </div>
-                      <div class="flex items-end justify-between gap-4">
-                        <div class="flex items-center gap-1.5" aria-label="Case color palette">
-                          {item.palettePreview.map((hex) => (
-                            <span
-                              key={hex}
-                              class="h-4 w-4 rounded-sm border border-white/20 shadow-sm"
-                              style={{ backgroundColor: hex }}
-                              title={hex}
-                            />
-                          ))}
-                        </div>
-                        <span class="font-mono text-[11px] text-ink/75">
-                          cases/{item.id}/output.webp
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div class="space-y-3 p-5">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-mono text-xs text-crimson">{item.skill}</span>
-                    <div class="flex items-center gap-2">
-                      {item.hasComparison && (
-                        <span class="rounded bg-bronze/15 px-2 py-0.5 font-mono text-[11px] text-bronze">
-                          Diff loop
-                        </span>
-                      )}
-                      <span class="text-xs capitalize text-ash">{formatLabel(item.shotType)}</span>
-                    </div>
-                  </div>
-
-                  <h2 class="font-display text-2xl font-semibold text-ink transition group-hover:text-bronze">
-                    {item.title}
-                  </h2>
-
-                  <p class="line-clamp-2 text-sm leading-relaxed text-ash">{item.summary}</p>
-
-                  <div class="flex flex-wrap gap-1.5 pt-1">
-                    {item.tags.slice(0, 4).map((tag) => (
-                      <span
-                        key={tag}
-                        class="rounded border border-line/90 bg-canvas/60 px-2 py-0.5 text-[11px] text-ash"
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </a>
-            </article>
-          ))}
+              Reset refinement
+            </button>
+          )}
         </div>
       )}
+
+      <div class="space-y-7 pt-1">
+        {rows.map((row, rowIndex) => {
+          const isSingle = row.length === 1
+          const isEven = rowIndex % 2 === 0
+
+          return (
+            <div
+              key={row.map((item) => item.id).join('-')}
+              class="grid grid-cols-1 gap-x-6 gap-y-7 md:grid-cols-12"
+            >
+              {row.map((item, colIndex) => {
+                const flatIndex = rowIndex * 2 + colIndex
+                const spanClass = isSingle
+                  ? 'md:col-span-12'
+                  : isEven
+                    ? colIndex === 0
+                      ? 'md:col-span-7'
+                      : 'md:col-span-5'
+                    : colIndex === 0
+                      ? 'md:col-span-5'
+                      : 'md:col-span-7'
+
+                const mediaHeightClass = isSingle
+                  ? 'aspect-[16/9] md:aspect-auto md:h-[clamp(340px,40vw,540px)]'
+                  : 'aspect-[16/10] md:aspect-auto md:h-[clamp(245px,21.6vw,312px)]'
+
+                return (
+                  <figure key={item.id} class={`group ${spanClass}`}>
+                    <a href={`/cases/${item.id}`} class="block rounded-[10px]">
+                      <div
+                        class={`relative w-full overflow-hidden rounded-[10px] bg-surface ${mediaHeightClass}`}
+                      >
+                        {item.outputUrl ? (
+                          <picture>
+                            {item.avifUrl && <source srcset={item.avifUrl} type="image/avif" />}
+                            <img
+                              src={item.thumbUrl || item.outputUrl}
+                              alt={item.alt}
+                              fetchpriority={flatIndex < 2 ? 'high' : undefined}
+                              loading={flatIndex < 2 ? undefined : 'lazy'}
+                              class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                              style={{ objectPosition: item.focalPosition }}
+                            />
+                          </picture>
+                        ) : (
+                          <div
+                            class="flex h-full w-full flex-col justify-between p-5"
+                            style={{ backgroundImage: item.paletteGradient }}
+                          >
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="rounded-full bg-black/65 px-2.5 py-1 font-mono text-[0.6875rem] text-white">
+                                {item.aspectRatio}
+                              </span>
+                              <span class="rounded-full bg-black/65 px-2.5 py-1 font-mono text-[0.6875rem] text-white">
+                                Pending upload
+                              </span>
+                            </div>
+                            <div class="flex items-center gap-1.5" aria-label="Case color palette">
+                              {item.palettePreview.map((hex) => (
+                                <span
+                                  key={hex}
+                                  class="h-4 w-4 rounded-full border border-white/25"
+                                  style={{ backgroundColor: hex }}
+                                  title={hex}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {item.hasComparison && (
+                          <span class="pointer-events-none absolute top-3 left-3 rounded-full bg-black/72 px-2.5 py-1 text-[0.6875rem] font-medium text-white backdrop-blur-xs">
+                            Diff Loop
+                          </span>
+                        )}
+                      </div>
+
+                      <figcaption class="mt-2.5 flex items-baseline justify-between gap-3 px-0.5">
+                        <span class="font-sans text-[0.9375rem] font-semibold tracking-[-0.01em] text-ink transition-opacity group-hover:opacity-70">
+                          {item.title}
+                        </span>
+                        <span class="shrink-0 font-mono text-xs text-muted">{item.skill}</span>
+                      </figcaption>
+                    </a>
+                  </figure>
+                )
+              })}
+            </div>
+          )
+        })}
+      </div>
     </section>
   )
 }

@@ -36,6 +36,6 @@ export function aspectRatioToCss(ratio: string): string {
 
 export function buildPaletteGradient(palette?: string[]): string {
   const stops =
-    palette && palette.length >= 2 ? palette : ['#0d0d10', '#232024', '#8e6c3f', '#c93b2b']
-  return `radial-gradient(circle at 82% 28%, ${stops[stops.length - 1]}44 0%, transparent 45%), linear-gradient(135deg, ${stops[0]} 0%, ${stops[1]} 52%, ${stops[Math.min(2, stops.length - 1)]}66 100%)`
+    palette && palette.length >= 2 ? palette : ['#171715', '#2a2a27', '#5d5d57', '#9c9c94']
+  return `radial-gradient(circle at 80% 28%, ${stops[stops.length - 1]}3d 0%, transparent 48%), linear-gradient(135deg, ${stops[0]} 0%, ${stops[1]} 55%, ${stops[Math.min(2, stops.length - 1)]}66 100%)`
 }

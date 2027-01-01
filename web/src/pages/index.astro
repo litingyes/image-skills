@@ -6,11 +6,35 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import { buildPaletteGradient, deriveAvifKey, deriveThumbKey, resolveMediaUrl } from '../lib/assets'
 
 const allCases = await getCollection('cases')
-const allSkills = await getCollection('skills')
+const allSkills = (await getCollection('skills')).sort((a, b) => a.id.localeCompare(b.id))
+
+const focalByShot: Record<string, string> = {
+  'extreme-closeup': 'center 18%',
+  'foreshortened-wide': 'center 22%',
+  'sweeping-vista': 'center 42%',
+  'style-extraction': 'center 48%',
+}
+
+const showcaseOrder = [
+  'ink-epic-style-transfer',
+  'frontier-canyon-archer',
+  'crimson-vanguard-closeup',
+  'sand-table-strategist',
+]
+
+function rankCase(id: string, hasComparison: boolean): number {
+  const idx = showcaseOrder.indexOf(id)
+  if (idx !== -1) return idx
+  return hasComparison ? 100 : 200
+}
 
 const galleryItems: GalleryCaseItem[] = allCases
   .slice()
-  .sort((a, b) => a.id.localeCompare(b.id))
+  .sort((a, b) => {
+    const rankDiff =
+      rankCase(a.id, Boolean(a.data.comparison)) - rankCase(b.id, Boolean(b.data.comparison))
+    return rankDiff !== 0 ? rankDiff : a.id.localeCompare(b.id)
+  })
   .map((entry) => ({
     id: entry.id,
     title: entry.data.title,
@@ -20,68 +44,98 @@ const galleryItems: GalleryCaseItem[] = allCases
     aspectRatio: entry.data.aspectRatio,
     tags: entry.data.tags,
     alt: entry.data.media.alt,
+    focalPosition: focalByShot[entry.data.shotType] ?? 'center',
     outputUrl: resolveMediaUrl(entry.data.media.outputKey),
     thumbUrl: resolveMediaUrl(deriveThumbKey(entry.data.media.outputKey)),
     avifUrl: resolveMediaUrl(deriveAvifKey(entry.data.media.outputKey)),
     hasComparison: Boolean(entry.data.comparison),
     paletteGradient: buildPaletteGradient(entry.data.media.palettePreview),
-    palettePreview: entry.data.media.palettePreview ?? ['#0d0d10', '#3a342c', '#c29b57', '#c93b2b'],
+    palettePreview: entry.data.media.palettePreview ?? ['#171715', '#2a2a27', '#5d5d57', '#9c9c94'],
   }))
 
-const skillNames = [...new Set(galleryItems.map((c) => c.skill))].sort()
-const shotTypes = [...new Set(galleryItems.map((c) => c.shotType))].sort()
-const tags = [...new Set(galleryItems.flatMap((c) => c.tags))].sort()
+const caseCounts = new Map<string, number>()
+for (const item of galleryItems) {
+  caseCounts.set(item.skill, (caseCounts.get(item.skill) ?? 0) + 1)
+}
 ---
 
 <BaseLayout title="image-skills — Scenario Agent Skills & Prompt Gallery">
-  <section class="mb-14 space-y-8 border-b border-line pb-12">
-    <div class="max-w-3xl space-y-5">
-      <p class="font-mono text-xs uppercase tracking-[0.22em] text-bronze">
-        Zero-Dependency Image Generation Skills
-      </p>
-      <h1 class="font-display text-4xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-6xl">
-        Sharp scenario skills. Universal prompts. Built for modern AI image generation.
-      </h1>
-      <p class="max-w-2xl text-base leading-relaxed text-ash sm:text-lg">
-        Fine-grained <code>SKILL.md</code> playbooks focused on specific visual deliverables —
-        starting with bold ink-painterly Guofeng epics and surgical reference-image extraction. No
-        model dialects, no tag soup, no empty buzzwords.
-      </p>
-    </div>
+  <GalleryFilter client:load cases={galleryItems} />
 
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-      <div class="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface px-4 py-2.5">
-        <span class="font-mono text-xs text-crimson" aria-hidden="true">
-          $
-        </span>
-        <code id="hero-install-cmd" class="font-mono text-sm text-ink">
-          npx skills add litingyes/image-skills
-        </code>
-        <CopyButton
-          targetId="hero-install-cmd"
-          label="Copy"
-          ariaLabel="Copy npx install command for image-skills"
-        />
+  <section
+    aria-label="Install Agent Skills"
+    class="mt-16 rounded-2xl bg-surface p-6 sm:mt-20 sm:p-8"
+  >
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <div class="max-w-xl space-y-2">
+        <h2 class="font-display text-2xl font-medium tracking-[-0.025em] text-ink">
+          Install once, use across any image model.
+        </h2>
+        <p class="text-[0.9375rem] leading-relaxed text-muted">
+          Self-contained <code>SKILL.md</code> playbooks compiled into universal English prompts —
+          zero tag soup, zero model dialects.
+        </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        {allSkills.map((skill) => (
+      <div class="flex flex-col gap-3 sm:items-end">
+        <div class="flex w-full flex-col items-stretch gap-2.5 rounded-2xl bg-canvas p-3 sm:w-auto sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:rounded-full sm:py-1.5 sm:pl-4 sm:pr-1.5">
+          <div class="flex min-w-0 items-center gap-2">
+            <span class="shrink-0 font-mono text-xs text-muted" aria-hidden="true">
+              $
+            </span>
+            <code
+              id="footer-install-cmd"
+              class="break-all font-mono text-xs text-ink sm:break-normal sm:whitespace-nowrap sm:text-[0.8125rem]"
+            >
+              npx skills add litingyes/image-skills
+            </code>
+          </div>
+          <CopyButton
+            targetId="footer-install-cmd"
+            label="Copy"
+            class="shrink-0 self-end sm:self-auto"
+            ariaLabel="Copy npx install command for image-skills"
+          />
+        </div>
+
+        <div class="filter-pills">
+          {allSkills.map((skill) => {
+            const count = caseCounts.get(skill.id) ?? 0
+            return (
+              <a
+                href={`/skills/${skill.id}`}
+                class="pill-control group inline-flex items-center gap-1.5 rounded-full bg-canvas px-3.5 py-1.5 font-mono text-xs text-ink transition-colors hover:bg-ink hover:text-ink-inverse"
+              >
+                <span>{skill.data.name}</span>
+                {count > 0 && (
+                  <span class="text-muted transition-colors group-hover:text-ink-inverse/85">
+                    {count}
+                  </span>
+                )}
+              </a>
+            )
+          })}
           <a
-            href={`/skills/${skill.id}`}
-            class="rounded-full border border-line bg-surface px-3.5 py-1.5 font-mono text-xs text-ink transition hover:border-crimson/70 hover:text-bronze"
+            href="/skills"
+            class="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-muted transition-colors hover:text-ink"
           >
-            {skill.data.name} &rarr;
+            <span>All skills</span>
+            <svg
+              class="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
           </a>
-        ))}
+        </div>
       </div>
     </div>
   </section>
-
-  <GalleryFilter
-    client:load
-    cases={galleryItems}
-    skills={skillNames}
-    shotTypes={shotTypes}
-    tags={tags}
-  />
 </BaseLayout>

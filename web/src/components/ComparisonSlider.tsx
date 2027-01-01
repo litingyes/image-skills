@@ -28,7 +28,7 @@ export default function ComparisonSlider({
   return (
     <div class="space-y-3">
       <div
-        class="relative w-full select-none overflow-hidden rounded-xl border border-line bg-canvas"
+        class="relative w-full select-none overflow-hidden rounded-[12px] bg-surface"
         style={{ aspectRatio: ratioStyle(aspectRatio) }}
       >
         <img
@@ -51,19 +51,31 @@ export default function ComparisonSlider({
         </div>
 
         <div
-          class="pointer-events-none absolute inset-y-0 w-0.5 bg-ink shadow-[0_0_12px_rgba(0,0,0,0.8)]"
+          class="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_12px_rgba(0,0,0,0.45)]"
           style={{ left: `${split}%` }}
           aria-hidden="true"
         >
-          <span class="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-ink/70 bg-canvas/90 font-mono text-xs text-ink shadow-md">
-            &harr;
+          <span class="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-ink text-ink-inverse shadow-md">
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m9 7-5 5 5 5"></path>
+              <path d="m15 7 5 5-5 5"></path>
+            </svg>
           </span>
         </div>
 
-        <span class="pointer-events-none absolute top-3 left-3 rounded border border-ink/20 bg-canvas/75 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-ink backdrop-blur-sm">
+        <span class="pointer-events-none absolute top-3.5 left-3.5 rounded-full bg-black/72 px-3 py-1 text-[0.6875rem] font-medium text-white backdrop-blur-xs">
           Reference
         </span>
-        <span class="pointer-events-none absolute top-3 right-3 rounded border border-bronze/40 bg-canvas/75 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-bronze backdrop-blur-sm">
+        <span class="pointer-events-none absolute top-3.5 right-3.5 rounded-full bg-black/72 px-3 py-1 text-[0.6875rem] font-medium text-white backdrop-blur-xs">
           Replica
         </span>
 
@@ -78,9 +90,8 @@ export default function ComparisonSlider({
         />
       </div>
 
-      <p class="font-mono text-xs text-ash">
-        Drag across the frame or use arrow keys to compare reference vs replica ({split}% /{' '}
-        {100 - split}%).
+      <p class="font-mono text-xs text-muted">
+        Drag or use arrow keys to compare · {split}% reference / {100 - split}% replica
       </p>
     </div>
   )

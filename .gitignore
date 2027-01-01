@@ -9,3 +9,5 @@ web/.astro/
 .DS_Store
 *.log
 coverage/
+web/.impeccable/review/
+web/.impeccable/config.local.json

@@ -3,16 +3,28 @@ interface Props {
   targetId: string
   label?: string
   ariaLabel: string
+  variant?: 'tonal' | 'ghost'
   class?: string
 }
 
-const { targetId, label = 'Copy', ariaLabel, class: extraClass = '' } = Astro.props
+const {
+  targetId,
+  label = 'Copy',
+  ariaLabel,
+  variant = 'tonal',
+  class: extraClass = '',
+} = Astro.props
+
+const variantClass =
+  variant === 'ghost'
+    ? 'h-7 w-7 rounded-full text-muted transition-colors hover:bg-surface-hover hover:text-ink'
+    : 'min-h-8 rounded-full bg-surface-hover px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-ink hover:text-ink-inverse'
 ---
 
 <span class={`copy-wrap ${extraClass}`}>
   <button
     type="button"
-    class="copy-btn rounded-md border border-line bg-surface-elevated px-2.5 py-1 text-xs font-medium text-ink transition hover:border-bronze/70 hover:text-bronze"
+    class={`copy-btn ${variantClass}`}
     command="--copy"
     commandfor={targetId}
     aria-label={ariaLabel}

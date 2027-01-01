@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content'
 import CopyButton from '../../components/CopyButton.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { deriveThumbKey, resolveMediaUrl } from '../../lib/assets'
 
 export async function getStaticPaths() {
   const skills = await getCollection('skills')
@@ -19,41 +20,82 @@ const relatedCases = (await getCollection('cases'))
 
 const installCmd = `npx skills add litingyes/image-skills --skill ${entry.id}`
 const githubSkillUrl = `https://github.com/litingyes/image-skills/tree/release/skills/${entry.id}`
+
+const shortSummaries: Record<string, string> = {
+  'guofeng-ink-epic':
+    'Compile universal prompts and visual audits for bold ink-line painterly Chinese historical, wuxia, and mythological scenes — full-bleed artwork with zero text or calligraphy.',
+  'image-reverse':
+    'Reverse-engineer any reference image into decoupled prompts (full-replica, style-only, composition-only) and refine drift with a Preserve-List and Delta Patch loop.',
+}
+const heroSummary =
+  shortSummaries[entry.id] ??
+  entry.data.description.split(/(?<=\.)\s+/)[0] ??
+  entry.data.description
 ---
 
-<BaseLayout title={`${entry.data.name} — image-skills`} description={entry.data.description}>
-  <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs text-ash">
-    <a href="/skills" class="transition hover:text-ink">
+<BaseLayout title={`${entry.data.name} — image-skills`} description={heroSummary}>
+  <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs text-muted">
+    <a href="/skills" class="transition-colors hover:text-ink">
       Skills
     </a>
     <span aria-hidden="true">/</span>
     <span class="text-ink">{entry.id}</span>
   </nav>
 
-  <header class="mb-8 space-y-5 border-b border-line pb-8">
+  <header class="mb-10 space-y-5 border-b border-hairline pb-8">
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <h1 class="font-display text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
+      <h1 class="font-display text-[clamp(2rem,4vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
         {entry.data.name}
       </h1>
       <a
         href={githubSkillUrl}
         target="_blank"
         rel="noreferrer"
-        class="rounded-md border border-line bg-surface px-3 py-1.5 font-mono text-xs text-bronze transition hover:border-bronze hover:text-ink"
+        class="pill-control inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
       >
-        Browse references on GitHub &rarr;
+        <span>References on GitHub</span>
+        <svg
+          class="h-3.5 w-3.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M7 17 17 7"></path>
+          <path d="M7 7h10v10"></path>
+        </svg>
       </a>
     </div>
 
-    <p class="max-w-3xl text-base leading-relaxed text-ash">{entry.data.description}</p>
+    <div class="max-w-3xl space-y-2.5">
+      <p class="text-base leading-relaxed text-muted">{heroSummary}</p>
+      {heroSummary !== entry.data.description && (
+        <details class="group text-sm text-muted">
+          <summary class="cursor-pointer select-none font-medium text-ink underline decoration-hairline underline-offset-4 transition-colors hover:decoration-ink">
+            Full trigger specification
+          </summary>
+          <p class="mt-2.5 rounded-xl bg-surface p-4 text-[0.875rem] leading-relaxed text-muted">
+            {entry.data.description}
+          </p>
+        </details>
+      )}
+    </div>
 
-    <div class="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface px-4 py-2.5">
-      <span class="font-mono text-xs text-crimson" aria-hidden="true">
-        $
-      </span>
-      <code id="skill-page-install" class="font-mono text-sm text-ink">
-        {installCmd}
-      </code>
+    <div class="inline-flex max-w-full flex-wrap items-center gap-3 rounded-full bg-surface py-1.5 pl-4 pr-1.5">
+      <div class="flex min-w-0 items-center gap-2">
+        <span class="font-mono text-xs text-muted" aria-hidden="true">
+          $
+        </span>
+        <code
+          id="skill-page-install"
+          class="truncate font-mono text-xs text-ink sm:text-[0.8125rem]"
+        >
+          {installCmd}
+        </code>
+      </div>
       <CopyButton
         targetId="skill-page-install"
         label="Copy"
@@ -62,34 +104,50 @@ const githubSkillUrl = `https://github.com/litingyes/image-skills/tree/release/s
     </div>
   </header>
 
-  <div class="grid gap-8 lg:grid-cols-[1.65fr_1fr]">
-    <article class="prose-ink rounded-xl border border-line bg-surface p-6 sm:p-8">
+  <div class="grid gap-8 lg:grid-cols-[1.65fr_1fr] lg:gap-10">
+    <article class="prose-gallery rounded-2xl bg-surface p-6 sm:p-9">
       <Content />
     </article>
 
     <aside class="space-y-5">
-      <section class="rounded-xl border border-line bg-surface p-5 space-y-4">
-        <h2 class="font-display text-xl font-semibold text-ink">Gallery Cases</h2>
+      <section class="space-y-4">
+        <h2 class="font-display text-xl font-medium tracking-[-0.02em] text-ink">
+          Showcase Plates
+        </h2>
         {relatedCases.length === 0 ? (
-          <p class="text-sm text-ash">No gallery cases linked yet.</p>
+          <p class="rounded-2xl bg-surface p-5 text-sm text-muted">
+            No showcase plates linked yet.
+          </p>
         ) : (
-          <ul class="space-y-3">
-            {relatedCases.map((c) => (
-              <li>
-                <a
-                  href={`/cases/${c.id}`}
-                  class="block rounded-lg border border-line bg-canvas p-3.5 transition hover:border-bronze/60"
-                >
-                  <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-ash">
-                    <span>{c.data.aspectRatio}</span>
-                    <span class="capitalize">{c.data.shotType.replaceAll('-', ' ')}</span>
-                  </div>
-                  <p class="mt-1 font-display text-lg font-semibold text-ink">{c.data.title}</p>
-                  <p class="mt-1 line-clamp-2 text-xs text-ash">{c.data.summary}</p>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div class="space-y-6">
+            {relatedCases.map((c) => {
+              const thumbUrl = resolveMediaUrl(deriveThumbKey(c.data.media.outputKey))
+              return (
+                <figure class="group">
+                  <a href={`/cases/${c.id}`} class="block">
+                    {thumbUrl && (
+                      <div class="aspect-[16/9] w-full overflow-hidden rounded-[10px] bg-surface">
+                        <img
+                          src={thumbUrl}
+                          alt={c.data.media.alt}
+                          loading="lazy"
+                          class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                        />
+                      </div>
+                    )}
+                    <figcaption class="mt-2.5 flex items-baseline justify-between gap-2 px-0.5">
+                      <span class="font-sans text-sm font-semibold text-ink transition-opacity group-hover:opacity-70">
+                        {c.data.title}
+                      </span>
+                      <span class="shrink-0 font-mono text-[0.6875rem] capitalize text-muted">
+                        {c.data.shotType.replaceAll('-', ' ')}
+                      </span>
+                    </figcaption>
+                  </a>
+                </figure>
+              )
+            })}
+          </div>
         )}
       </section>
     </aside>

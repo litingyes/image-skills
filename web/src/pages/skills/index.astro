@@ -10,18 +10,32 @@ const counts = new Map<string, number>()
 for (const c of cases) {
   counts.set(c.data.skill, (counts.get(c.data.skill) ?? 0) + 1)
 }
+
+const shortSummaries: Record<string, string> = {
+  'guofeng-ink-epic':
+    'Compile universal prompts and visual audits for bold ink-line painterly Chinese historical, wuxia, and mythological scenes — full-bleed artwork with zero text or calligraphy.',
+  'image-reverse':
+    'Reverse-engineer any reference image into decoupled prompts (full-replica, style-only, composition-only) and refine drift with a Preserve-List and Delta Patch loop.',
+}
+
+function summarizeSkill(id: string, description: string): string {
+  if (shortSummaries[id]) return shortSummaries[id]
+  const firstSentence = description.split(/(?<=\.)\s+/)[0] ?? description
+  return firstSentence
+}
 ---
 
-<BaseLayout title="Skills — image-skills">
-  <header class="mb-10 max-w-3xl space-y-4">
-    <p class="font-mono text-xs uppercase tracking-[0.22em] text-bronze">Self-Contained Skills</p>
-    <h1 class="font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-      Agent Skills Catalog
+<BaseLayout
+  title="Skills — image-skills"
+  description="Standalone SKILL.md playbooks synced with shared primitives and veto audits."
+>
+  <header class="mb-10 max-w-2xl space-y-3 pt-2">
+    <h1 class="font-display text-[clamp(2rem,3.6vw,2.85rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
+      Agent Skills
     </h1>
-    <p class="text-base leading-relaxed text-ash sm:text-lg">
-      Each directory under <code>skills/</code> is synced automatically from <code>shared/</code> on
-      commit via Vite+ hooks so you can install one skill standalone or the entire pack with zero
-      broken links.
+    <p class="text-[0.96875rem] leading-relaxed text-muted">
+      Standalone <code>SKILL.md</code> playbooks synced with shared primitives and veto audits.
+      Install one skill or the whole pack.
     </p>
   </header>
 
@@ -29,21 +43,24 @@ for (const c of cases) {
     {skills.map((skill) => {
       const cmdId = `install-${skill.id}`
       const caseCount = counts.get(skill.id) ?? 0
+      const countLabel = caseCount === 1 ? '1 case' : `${caseCount} cases`
       return (
-        <article class="flex flex-col justify-between gap-6 rounded-xl border border-line bg-surface p-6">
+        <article class="flex flex-col justify-between gap-7 rounded-2xl bg-surface p-6 transition-colors hover:bg-surface-hover/80 sm:p-7">
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <span class="rounded border border-crimson/50 bg-crimson/15 px-2.5 py-0.5 font-mono text-xs text-ink">
+              <span class="rounded-full bg-ink px-3 py-1 font-mono text-xs font-medium text-ink-inverse">
                 {skill.data.name}
               </span>
-              <span class="font-mono text-xs text-ash">{caseCount} gallery case(s)</span>
+              <span class="font-mono text-xs text-muted">{countLabel}</span>
             </div>
-            <p class="text-sm leading-relaxed text-ash">{skill.data.description}</p>
+            <p class="text-[0.9375rem] leading-relaxed text-muted">
+              {summarizeSkill(skill.id, skill.data.description)}
+            </p>
           </div>
 
-          <div class="space-y-3 border-t border-line pt-4">
-            <div class="flex items-center justify-between gap-2 rounded-lg border border-line bg-canvas px-3 py-2">
-              <code id={cmdId} class="truncate font-mono text-xs text-ink">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2 rounded-xl bg-canvas py-2 pl-3.5 pr-2">
+              <code id={cmdId} class="min-w-0 truncate font-mono text-xs text-ink">
                 npx skills add litingyes/image-skills --skill {skill.id}
               </code>
               <CopyButton
@@ -55,9 +72,22 @@ for (const c of cases) {
 
             <a
               href={`/skills/${skill.id}`}
-              class="inline-flex items-center gap-1.5 text-sm font-medium text-bronze transition hover:text-ink"
+              class="inline-flex items-center gap-1.5 text-sm font-medium text-ink underline decoration-hairline underline-offset-4 transition-colors hover:decoration-ink"
             >
-              Read full SKILL.md &rarr;
+              <span>Read SKILL.md</span>
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
             </a>
           </div>
         </article>

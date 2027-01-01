@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2027-01-01T03:07:30.000Z",
+  "title": "Design System: image-skills",
+  "extensions": {
+    "colorMeta": {
+      "canvas-light": {
+        "role": "neutral",
+        "displayName": "Alabaster Canvas",
+        "canonical": "#fafaf9",
+        "tonalRamp": [
+          "#1f1f1c",
+          "#3b3b36",
+          "#5a5a53",
+          "#7c7c73",
+          "#9e9e95",
+          "#c0c0b8",
+          "#e1e1db",
+          "#fafaf9"
+        ]
+      },
+      "canvas-dark": {
+        "role": "neutral",
+        "displayName": "Obsidian Canvas",
+        "canonical": "#0c0c0b",
+        "tonalRamp": [
+          "#0c0c0b",
+          "#1b1b19",
+          "#2d2d29",
+          "#44443e",
+          "#62625a",
+          "#88887f",
+          "#b8b8b0",
+          "#e8e8e2"
+        ]
+      },
+      "surface-tonal-light": {
+        "role": "neutral",
+        "displayName": "Whisper Stone",
+        "canonical": "#efefeb",
+        "tonalRamp": [
+          "#232320",
+          "#3f3f3a",
+          "#5e5e57",
+          "#7f7f76",
+          "#a1a197",
+          "#c3c3ba",
+          "#deded7",
+          "#efefeb"
+        ]
+      },
+      "surface-tonal-dark": {
+        "role": "neutral",
+        "displayName": "Matte Graphite",
+        "canonical": "#171715",
+        "tonalRamp": [
+          "#171715",
+          "#262622",
+          "#3b3b35",
+          "#54544c",
+          "#717167",
+          "#939388",
+          "#bdbdb4",
+          "#e6e6df"
+        ]
+      },
+      "surface-hover-light": {
+        "role": "neutral",
+        "displayName": "Warm Mist",
+        "canonical": "#e5e5df",
+        "tonalRamp": [
+          "#242420",
+          "#41413a",
+          "#606057",
+          "#818176",
+          "#a2a297",
+          "#c2c2b8",
+          "#d7d7cf",
+          "#e5e5df"
+        ]
+      },
+      "surface-hover-dark": {
+        "role": "neutral",
+        "displayName": "Charcoal Hover",
+        "canonical": "#22221f",
+        "tonalRamp": [
+          "#141412",
+          "#22221f",
+          "#353530",
+          "#4e4e47",
+          "#6c6c63",
+          "#8f8f85",
+          "#babab1",
+          "#e5e5de"
+        ]
+      },
+      "surface-elevated-light": {
+        "role": "neutral",
+        "displayName": "Gallery White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#a8a8a8",
+          "#c9c9c9",
+          "#e6e6e6",
+          "#ffffff"
+        ]
+      },
+      "surface-elevated-dark": {
+        "role": "neutral",
+        "displayName": "Basalt Panel",
+        "canonical": "#141412",
+        "tonalRamp": [
+          "#141412",
+          "#232320",
+          "#373732",
+          "#4f4f48",
+          "#6d6d64",
+          "#909086",
+          "#bbbbaf",
+          "#e5e5de"
+        ]
+      },
+      "hairline-light": {
+        "role": "neutral",
+        "displayName": "Parchment Rule",
+        "canonical": "#e4e4de",
+        "tonalRamp": [
+          "#23231f",
+          "#3e3e38",
+          "#5c5c54",
+          "#7d7d72",
+          "#9f9f93",
+          "#c0c0b5",
+          "#d5d5cc",
+          "#e4e4de"
+        ]
+      },
+      "hairline-dark": {
+        "role": "neutral",
+        "displayName": "Slate Rule",
+        "canonical": "#262623",
+        "tonalRamp": [
+          "#151513",
+          "#262623",
+          "#3a3a35",
+          "#52524b",
+          "#6f6f66",
+          "#919187",
+          "#bcbcb3",
+          "#e5e5de"
+        ]
+      },
+      "ink-carbon": {
+        "role": "primary",
+        "displayName": "Ink Carbon",
+        "canonical": "#111110",
+        "tonalRamp": [
+          "#111110",
+          "#242422",
+          "#3d3d39",
+          "#5a5a54",
+          "#797971",
+          "#9d9d94",
+          "#c5c5be",
+          "#ecece8"
+        ]
+      },
+      "ink-chalk": {
+        "role": "primary",
+        "displayName": "Ink Chalk",
+        "canonical": "#f4f4f1",
+        "tonalRamp": [
+          "#21211e",
+          "#3b3b36",
+          "#5a5a52",
+          "#7c7c72",
+          "#9e9e94",
+          "#c1c1b8",
+          "#deded7",
+          "#f4f4f1"
+        ]
+      },
+      "muted-slate": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "canonical": "#5d5d57",
+        "tonalRamp": [
+          "#20201d",
+          "#383834",
+          "#5d5d57",
+          "#74746c",
+          "#919188",
+          "#b1b1a8",
+          "#d1d1ca",
+          "#efefea"
+        ]
+      },
+      "muted-stone": {
+        "role": "neutral",
+        "displayName": "Muted Stone",
+        "canonical": "#9c9c94",
+        "tonalRamp": [
+          "#20201c",
+          "#383832",
+          "#55554d",
+          "#74746a",
+          "#9c9c94",
+          "#b6b6ae",
+          "#d3d3cc",
+          "#efefeb"
+        ]
+      },
+      "subtle-pewter": {
+        "role": "neutral",
+        "displayName": "Subtle Pewter",
+        "canonical": "#6e6e67",
+        "tonalRamp": [
+          "#20201c",
+          "#383832",
+          "#55554d",
+          "#6e6e67",
+          "#8f8f86",
+          "#b0b0a7",
+          "#d1d1ca",
+          "#efefef"
+        ]
+      },
+      "subtle-ash": {
+        "role": "neutral",
+        "displayName": "Subtle Ash",
+        "canonical": "#85857e",
+        "tonalRamp": [
+          "#20201d",
+          "#383833",
+          "#55554e",
+          "#717168",
+          "#85857e",
+          "#aaaaa2",
+          "#cecec7",
+          "#eeeeea"
+        ]
+      },
+      "status-ok-light": {
+        "role": "tertiary",
+        "displayName": "Moss OK",
+        "canonical": "#1f513b",
+        "tonalRamp": [
+          "#0f2b1f",
+          "#1f513b",
+          "#2f7254",
+          "#46936f",
+          "#69b08e",
+          "#93cab0",
+          "#c0e2d2",
+          "#e6f4ed"
+        ]
+      },
+      "status-ok-dark": {
+        "role": "tertiary",
+        "displayName": "Mint OK",
+        "canonical": "#7cc4a0",
+        "tonalRamp": [
+          "#143123",
+          "#23523c",
+          "#357557",
+          "#4e9976",
+          "#7cc4a0",
+          "#9dd6b9",
+          "#c4e8d6",
+          "#e8f7ef"
+        ]
+      },
+      "status-err-light": {
+        "role": "tertiary",
+        "displayName": "Clay Error",
+        "canonical": "#7c3a2d",
+        "tonalRamp": [
+          "#3c1812",
+          "#5f271d",
+          "#7c3a2d",
+          "#a05242",
+          "#be7565",
+          "#d8a093",
+          "#ecc9c1",
+          "#f9ebe8"
+        ]
+      },
+      "status-err-dark": {
+        "role": "tertiary",
+        "displayName": "Rosewood Error",
+        "canonical": "#e09383",
+        "tonalRamp": [
+          "#3d1a13",
+          "#622b20",
+          "#8a4032",
+          "#b25c4b",
+          "#cf7866",
+          "#e09383",
+          "#eec1b7",
+          "#faebe8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Opening gallery thesis on /."
+      },
+      "page-title": {
+        "displayName": "Page Title",
+        "purpose": "Detail headers on /cases/[id], /skills/[id], and /404."
+      },
+      "section-heading": {
+        "displayName": "Section Heading",
+        "purpose": "Panel headings inside case dossiers, skills sidebar, and install strip."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Summaries, notes, and rendered SKILL.md prose capped at 72ch."
+      },
+      "plate-caption": {
+        "displayName": "Plate Caption",
+        "purpose": "Case titles sitting flush beneath borderless artwork plates."
+      },
+      "code-cli": {
+        "displayName": "Code / CLI",
+        "purpose": "npx install commands, compiled prompts, numeric counters, and breadcrumbs."
+      },
+      "pill-label": {
+        "displayName": "Pill Label",
+        "purpose": "Navigation pills, filter chips, and action buttons."
+      }
+    },
+    "shadows": [
+      {
+        "name": "dialog-lift",
+        "value": "0 25px 50px -12px rgb(0 0 0 / 0.25)",
+        "purpose": "Floating top-layer LightboxDialog elevation with zero outer border."
+      },
+      {
+        "name": "slider-divider",
+        "value": "0 0 12px rgba(0, 0, 0, 0.45)",
+        "purpose": "Visibility halo around the ComparisonSlider hairline divider over photography."
+      }
+    ],
+    "motion": [
+      {
+        "name": "plate-hover-scale",
+        "value": "transform 500ms cubic-bezier(0, 0, 0.2, 1)",
+        "purpose": "Gentle 1.02 zoom on borderless gallery plate hover."
+      },
+      {
+        "name": "control-transition",
+        "value": "color 150ms ease, background-color 150ms ease",
+        "purpose": "Tonal pill, icon button, and copy feedback transitions."
+      },
+      {
+        "name": "copy-bubble",
+        "value": "opacity 150ms ease, transform 150ms ease",
+        "purpose": "Live region copy confirmation tooltip emergence."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Active Filter Pill",
+      "kind": "chip",
+      "refersTo": "pill-active",
+      "description": "Selected skill, shot, or tag filter chip with high-contrast count.",
+      "html": "<button class=\"ds-pill-active\" aria-pressed=\"true\">All <span class=\"ds-count\">4</span></button>",
+      "css": ".ds-pill-active { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 9999px; background: var(--surface-ink, #111110); color: var(--surface-canvas, #fafaf9); font: 500 12.5px/1.2 Figtree, sans-serif; cursor: pointer; } .ds-pill-active .ds-count { font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: 0.85; } .ds-pill-active:focus-visible { outline: 2px solid #111110; outline-offset: 2px; }"
+    },
+    {
+      "name": "Idle Filter Pill",
+      "kind": "chip",
+      "refersTo": "pill-idle",
+      "description": "Unselected populated filter chip with accessible muted count.",
+      "html": "<button class=\"ds-pill-idle\" aria-pressed=\"false\">guofeng-ink-epic <span class=\"ds-count\">3</span></button>",
+      "css": ".ds-pill-idle { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 9999px; background: var(--surface-tonal, #efefeb); color: var(--text-muted, #5d5d57); font: 500 12px/1.2 'JetBrains Mono', monospace; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-pill-idle:hover { background: var(--surface-hover, #e5e5df); color: var(--text-ink, #111110); } .ds-pill-idle:focus-visible { outline: 2px solid #111110; outline-offset: 2px; }"
+    },
+    {
+      "name": "Circular Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "Matching 36px circular tonal utility control for theme toggle and GitHub.",
+      "html": "<button class=\"ds-icon-btn\" aria-label=\"Switch theme\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/></svg></button>",
+      "css": ".ds-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 9999px; background: var(--surface-tonal, #efefeb); color: var(--text-ink, #111110); cursor: pointer; transition: background-color 150ms ease; } .ds-icon-btn:hover { background: var(--surface-hover, #e5e5df); } .ds-icon-btn:focus-visible { outline: 2px solid #111110; outline-offset: 2px; }"
+    },
+    {
+      "name": "Copy Button",
+      "kind": "button",
+      "refersTo": "copy-button",
+      "description": "Tonal pill trigger copying prompts and CLI install commands.",
+      "html": "<button class=\"ds-copy-btn\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg> Copy</button>",
+      "css": ".ds-copy-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 9999px; background: var(--surface-hover, #e5e5df); color: var(--text-ink, #111110); font: 500 12px/1 Figtree, sans-serif; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-copy-btn:hover { background: var(--text-ink, #111110); color: var(--surface-canvas, #fafaf9); } .ds-copy-btn:focus-visible { outline: 2px solid #111110; outline-offset: 2px; }"
+    },
+    {
+      "name": "Header Pill Navigation",
+      "kind": "nav",
+      "description": "Centered monochrome pill navigation bar with active ink inversion.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item is-active\" href=\"/\">Gallery</a><a class=\"ds-nav-item\" href=\"/skills\">Skills</a></nav>",
+      "css": ".ds-nav { display: inline-flex; align-items: center; gap: 4px; } .ds-nav-item { padding: 6px 14px; border-radius: 9999px; font: 500 13.5px/1.2 Figtree, sans-serif; color: var(--text-muted, #5d5d57); text-decoration: none; transition: background-color 150ms ease, color 150ms ease; } .ds-nav-item:hover { background: var(--surface-tonal, #efefeb); color: var(--text-ink, #111110); } .ds-nav-item.is-active { background: var(--text-ink, #111110); color: var(--surface-canvas, #fafaf9); }"
+    },
+    {
+      "name": "Tonal Skill Card",
+      "kind": "card",
+      "refersTo": "tonal-card",
+      "description": "Borderless tonal card summarizing a standalone Agent Skill and its CLI command.",
+      "html": "<article class=\"ds-skill-card\"><div class=\"ds-row\"><span class=\"ds-slug\">image-reverse</span><span class=\"ds-meta\">1 case</span></div><p class=\"ds-desc\">Reverse-engineer reference images into decoupled prompts and refine drift with Preserve-List + Delta Patch.</p><div class=\"ds-well\">npx skills add litingyes/image-skills --skill image-reverse</div></article>",
+      "css": ".ds-skill-card { display: flex; flex-direction: column; gap: 16px; padding: 28px; border-radius: 16px; background: var(--surface-tonal, #efefeb); color: var(--text-ink, #111110); font-family: Figtree, sans-serif; } .ds-skill-card .ds-row { display: flex; justify-content: space-between; align-items: center; } .ds-skill-card .ds-slug { padding: 4px 12px; border-radius: 9999px; background: #111110; color: #fafaf9; font: 500 12px/1.2 'JetBrains Mono', monospace; } .ds-skill-card .ds-meta { font: 400 12px/1 'JetBrains Mono', monospace; color: #5d5d57; } .ds-skill-card .ds-desc { margin: 0; font-size: 15px; line-height: 1.6; color: #5d5d57; } .ds-skill-card .ds-well { padding: 10px 14px; border-radius: 12px; background: #fafaf9; font: 400 12px/1.4 'JetBrains Mono', monospace; color: #111110; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Gallery Flow",
+    "overview": "image-skills uses an intentionally quiet, borderless monochrome interface so finished AI renders carry 100% of the chromatic energy on screen. Rather than adopting a dark crimson-and-neon prompt template or enclosing artwork inside heavy bordered cards, the site pairs flat alabaster (#fafaf9) and matte obsidian (#0c0c0b) grounds with tonal pill controls and asymmetric full-bleed plates.\n\nThe system adapts cleanly between light and dark color schemes via <meta name=\"color-scheme\" content=\"light dark\">, CSS light-dark(), and a two-state header toggle that remembers overrides without pinning against accidental OS transitions. Every control earns its place against real populated data: filter pills expose counts and dynamically omit empty options, secondary refinement rows stay hidden until useful, and utility controls (theme switch and GitHub link) sit quietly as matching circular icon buttons.",
+    "keyCharacteristics": [
+      "Achromatic chrome in both light (#fafaf9 / #111110) and dark (#0c0c0b / #f4f4f1) modes with zero chromatic primary button hue.",
+      "Borderless, shadowless gallery plates laid out in alternating asymmetric rows (7/5 and 5/7 on desktop, panoramic 12 columns for lone items).",
+      "Self-hosted variable typography (Bricolage Grotesque, Figtree, JetBrains Mono) served from /fonts/ with font-size-adjust: from-font.",
+      "Tonal pill navigation, tonal content panels (16px radius), and circular 36px icon buttons for theme switching and GitHub.",
+      "Zero dead-end filter facets: counts and refinement bars derive strictly from populated cases."
+    ],
+    "rules": [
+      {
+        "name": "The Artwork Owns Color Rule",
+        "body": "UI chrome never introduces red, blue, or neon primary hues; active state, hierarchy, and action emphasis are carried strictly by ink/canvas inversion and tonal stepping.",
+        "section": "colors"
+      },
+      {
+        "name": "The Verified Contrast Rule",
+        "body": "Never lower opacity on muted metadata or numeric counts below WCAG AA 4.5:1; unselected filter counts use full text-muted and active counts use text-ink-inverse/85 against solid ink fills.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single-Elevation Rule",
+        "body": "Declare elevation once per surface: tonal fill for resting UI, shadow only for floating modal/drag overlays, and never combine a 1px outline border with a wide drop shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep all gallery chrome pure monochrome (#fafaf9/#efefeb/#111110 light, #0c0c0b/#171715/#f4f4f1 dark) so showcase artwork supplies the color.",
+      "Do derive every filter group and numeric count dynamically from populated cases, omitting zero-match options and singleton tag walls.",
+      "Do self-host Bricolage Grotesque, Figtree, and JetBrains Mono from /fonts/ with font-size-adjust: from-font and tabular-nums on mono indices.",
+      "Do apply fetchpriority=\"high\" only to the first 1-2 visible images and loading=\"lazy\" to below-the-fold images without combining them.",
+      "Do keep license badges (CC BY 4.0) unbroken with whitespace-nowrap on narrow viewports and stack narrow-screen CLI install pills so the full command stays legible."
+    ],
+    "donts": [
+      "Don't reintroduce red, blue, or neon primary button accents onto platform chrome.",
+      "Don't wrap gallery stream plates in visible borders, drop shadows, or nested tinted card boxes.",
+      "Don't place eyebrows/kickers above headings, style non-code section headings in uppercase tracked monospace, or substitute Unicode glyphs for inline SVG icons.",
+      "Don't lower opacity on muted metadata or numeric pill counts below 4.5:1 contrast.",
+      "Don't combine border and wide box-shadow on the same modal surface, or transition scrollbar-color."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "3cfbd419f485bd84a424b6ca2fb636fad19aab5b450e4e4285e12e6bb2e12999"
+  }
+}
