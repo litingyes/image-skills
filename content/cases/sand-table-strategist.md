@@ -4,6 +4,10 @@ summary: Low wide-angle foreshortening placing a calm young strategist behind a 
 skill: guofeng-ink-epic
 shotType: foreshortened-wide
 aspectRatio: '16:9'
+skillExample:
+  group: tactics-and-duels
+  order: 4
+  useWhen: Low wide-angle foreshortened foreground hand spilling sunlit sand over a war-tent map
 tags:
   - tactical-foreshortened
   - wide-angle

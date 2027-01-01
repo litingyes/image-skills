@@ -4,6 +4,11 @@ summary: End-to-end image-reverse benchmark — first transferring ink-impasto v
 skill: image-reverse
 shotType: style-extraction
 aspectRatio: '16:9'
+skillExample:
+  group: style-only
+  order: 4
+  mode: style-only
+  useWhen: Transferring ink-and-impasto visual DNA onto a modern twilight harbor cyclist with zero historical subject bleed, plus diff-revision verification
 tags:
   - style-only
   - full-replica

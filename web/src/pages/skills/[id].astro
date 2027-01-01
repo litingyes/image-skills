@@ -119,14 +119,14 @@ const heroSummary =
             No showcase plates linked yet.
           </p>
         ) : (
-          <div class="space-y-6">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {relatedCases.map((c) => {
               const thumbUrl = resolveMediaUrl(deriveThumbKey(c.data.media.outputKey))
               return (
                 <figure class="group">
                   <a href={`/cases/${c.id}`} class="block">
                     {thumbUrl && (
-                      <div class="aspect-[16/9] w-full overflow-hidden rounded-[10px] bg-surface">
+                      <div class="aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-surface">
                         <img
                           src={thumbUrl}
                           alt={c.data.media.alt}
@@ -135,11 +135,11 @@ const heroSummary =
                         />
                       </div>
                     )}
-                    <figcaption class="mt-2.5 flex items-baseline justify-between gap-2 px-0.5">
-                      <span class="font-sans text-sm font-semibold text-ink transition-opacity group-hover:opacity-70">
+                    <figcaption class="mt-2 space-y-0.5 px-0.5">
+                      <span class="block font-sans text-[0.8125rem] font-semibold leading-snug text-ink transition-opacity group-hover:opacity-70">
                         {c.data.title}
                       </span>
-                      <span class="shrink-0 font-mono text-[0.6875rem] capitalize text-muted">
+                      <span class="block font-mono text-[0.6875rem] capitalize text-muted">
                         {c.data.shotType.replaceAll('-', ' ')}
                       </span>
                     </figcaption>

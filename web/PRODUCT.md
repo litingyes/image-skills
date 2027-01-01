@@ -24,7 +24,7 @@ Static gallery and documentation site at `https://image-skills.litingyes.dev`, b
 
 ## Capabilities and Constraints
 
-- **Multi-genre, style-neutral platform:** Currently ships 2 MVP skills (`guofeng-ink-epic`, `image-reverse`) and 4 showcase cases, and is built to expand across diverse visual genres without locking the site's identity to any single skill.
+- **Multi-genre, style-neutral platform:** Currently ships 2 MVP skills (`guofeng-ink-epic`, `image-reverse`) and 20 curated showcase cases (10 per skill, all with real R2-hosted imagery), and is built to expand across diverse visual genres without locking the site's identity to any single skill.
 - **Preserved routes and core functionality:**
   - `/` — Experience-first showcase gallery, dynamic faceted filtering, and quick `npx skills add litingyes/image-skills` install entry.
   - `/cases/[id]` — Full-frame case showcase, native `<dialog>` lightbox inspection, interactive Reference vs Replica comparison slider (when `comparison` and `referenceKey` are present), one-click copy for universal compiled prompt and skill install command, Prompt Breakdown, Veto Audit Checks, Diff-Revision Snapshot, and Markdown composition notes.
@@ -46,11 +46,9 @@ Static gallery and documentation site at `https://image-skills.litingyes.dev`, b
 
 ## Evidence on Hand
 
-- Four ready showcase cases in `content/cases/` with live R2-hosted imagery at `https://cdn.image-skills.litingyes.dev`:
-  - `crimson-vanguard-closeup` (`guofeng-ink-epic`, `extreme-closeup`, `16:9`)
-  - `frontier-canyon-archer` (`guofeng-ink-epic`, `sweeping-vista`, `16:9`)
-  - `sand-table-strategist` (`guofeng-ink-epic`, `foreshortened-wide`, `16:9`)
-  - `ink-epic-style-transfer` (`image-reverse`, `style-extraction`, `16:9`, includes both `reference.webp` and `output.webp` for the interactive Reference vs Replica comparison slider)
+- Twenty ready showcase cases in `content/cases/` (10 per skill, auto-synced to `skills/*/references/examples/` via `scripts/sync-skills.ts`) with live R2-hosted imagery at `https://cdn.image-skills.litingyes.dev`:
+  - **`guofeng-ink-epic` (10 cases):** `crimson-vanguard-closeup`, `scarlet-plume-heroine` (`3:4`), `blind-blade-monsoon-inn`, `sand-table-strategist`, `bamboo-bridge-duel`, `snow-pass-cavalry-charge`, `frontier-canyon-archer`, `burning-river-warships`, `titan-mountain-guardian` (`3:4`), and `broken-halberd-aftermath` (`16:9` unless noted).
+  - **`image-reverse` (10 comparison-slider cases, all `16:9`):** 3 `full-replica` (`analog-rain-alley-portrait`, `ceramic-tea-still-life`, `brutalist-atrium-sunshaft`), 3 `style-only` (`ink-epic-style-transfer`, `woodblock-ukiyo-espresso-bar`, `gouache-storybook-orbital-greenhouse`), 2 `composition-only` (`foreshortened-hand-cyber-mechanic`, `symmetric-corridor-botanical-library`), and 2 `diff-revision` (`matte-oil-texture-rescue`, `macro-lighting-proportion-fix`).
 - Two self-contained skill definitions: `skills/guofeng-ink-epic/SKILL.md` and `skills/image-reverse/SKILL.md`.
 - No user testimonials, star metrics, pricing, or external press quotes exist — do not fabricate any.
 

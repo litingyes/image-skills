@@ -3,7 +3,7 @@
 Scenario-based, zero-dependency **Agent Skills** for modern AI image generation, paired with a curated universal prompt gallery at **[image-skills.litingyes.dev](https://image-skills.litingyes.dev)** and a Cloudflare R2 asset workflow.
 
 - **English-first & universal:** Compiles clean natural-language prompts directly usable across modern image generators — no model-dialect fragmentation, no tag soup, no empty buzzwords.
-- **Self-contained skills:** `shared/` acts as the single source of truth; Vite+ pre-commit hooks automatically sync declared primitives and checklists into `skills/<slug>/references/shared/` so every skill works standalone.
+- **Self-contained skills:** `shared/` acts as the single source of truth for cross-skill rules, and `content/cases/` acts as the single source of truth for curated worked examples. Vite+ pre-commit hooks automatically sync declared primitives/checklists into `skills/<slug>/references/shared/` and generate progressive-disclosure `skills/<slug>/references/examples/` (`INDEX.md` + split group files) so every skill works standalone with lean context loading.
 - **Static gallery + Docs:** Astro 7 + Tailwind CSS v4 + Preact islands deployed to Cloudflare Workers Static Assets, with images hosted on Cloudflare R2 to keep the Git repository lightweight.
 
 ## Install Skills
@@ -55,13 +55,13 @@ This repository uses **Vite+ (`vp`)** for formatting, linting, and native Git pr
 pnpm install        # Installs deps and enables .vite-hooks/pre-commit via `vp config`
 pnpm run check      # Runs Oxfmt format check + Oxlint
 pnpm run fmt        # Formats repository files with Oxfmt
-pnpm run skills:sync  # Manually syncs shared/ -> skills/*/references/shared/
-pnpm run skills:eval  # Validates skill structure, links, sync freshness, triggers, and prompts
+pnpm run skills:sync  # Manually syncs shared/ and content/cases/ -> skills/*/references/{shared,examples}/
+pnpm run skills:eval  # Validates skill structure, links, sync freshness, example anchors, triggers, and prompts
 ```
 
 On commit, `vp staged` automatically:
 
-1. Syncs and stages `skills/*/references/shared/` whenever any file under `shared/` or `skills/` changes.
+1. Syncs and stages `skills/*/references/shared/` and `skills/*/references/examples/` whenever any file under `shared/`, `skills/`, or `content/cases/` changes.
 2. Runs `vp check --fix` across staged code, config, JSON, CSS, YAML, and Markdown files.
 
 ## Cloudflare R2 Asset Pipeline

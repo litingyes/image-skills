@@ -10,6 +10,13 @@ primitives/composition-depth.md
 veto-checklists/universal-anti-slop.md
 -->
 
+<!-- image-skills:examples
+full-replica: Full-Replica Extraction (Cross-Medium)
+style-only: Style-Only Transfer (Zero Subject Bleed)
+composition-only: Composition-Only Geometry Lock
+diff-revision: Surgical Diff-Revision Loops
+-->
+
 # Image Reverse
 
 Deconstruct a reference image into clean, decoupled visual building blocks so the user can faithfully recreate it, transfer **only** its style or composition to an unrelated subject, or repair a drifting replica in minimal surgical turns.
@@ -20,7 +27,8 @@ Consult the bundled references as needed:
 - [Dramatic Lighting](./references/shared/primitives/dramatic-lighting.md)
 - [Composition & Depth](./references/shared/primitives/composition-depth.md)
 - [Universal Anti-Slop Veto](./references/shared/veto-checklists/universal-anti-slop.md)
-- [Reverse Extraction Rubric & Worked Examples](./references/reverse-extraction-guide.md)
+- [Reverse Extraction Rubric & Bleed Traps](./references/reverse-extraction-guide.md)
+- [Curated Examples Index (10 worked cases — load 1 matching mode only)](./references/examples/INDEX.md)
 
 ## 1. Trigger & Anti-Trigger
 
@@ -51,7 +59,7 @@ Never invent visual details that cannot be justified from the image. If the imag
 
 ### Phase A — 5-Track Visual Decomposition
 
-Always inspect the reference image across five strictly separated tracks before assembling any prompt:
+Before assembling any prompt, consult [Curated Examples Index](./references/examples/INDEX.md) and read **only the single example file** matching the active mode (`full-replica.md`, `style-only.md`, `composition-only.md`, or `diff-revision.md`). Always inspect the reference image across five strictly separated tracks:
 
 1. **`[Subject & Action]`:** Who/what is depicted, age/build/proportions, exact pose, gaze vector, facial expression, garments, held props, and immediate action.
 2. **`[Composition & Camera]`:** Aspect ratio estimate, shot scale, camera height/angle, lens foreshortening or compression, foreground/midground/background depth layers, leading lines, and negative-space placement.

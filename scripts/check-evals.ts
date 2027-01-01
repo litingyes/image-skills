@@ -2,7 +2,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse as parseYaml } from 'yaml'
-import { ROOT_DIR, SKILLS_DIR, syncAllSkills } from './sync-skills.ts'
+import {
+  parseDeclaredExampleGroups,
+  ROOT_DIR,
+  SKILLS_DIR,
+  slugifyHeading,
+  syncAllSkills,
+} from './sync-skills.ts'
 
 const CONTENT_CASES_DIR = path.join(ROOT_DIR, 'content', 'cases')
 const TRIGGERS_FILE = path.join(ROOT_DIR, 'evals', 'triggers.json')
@@ -141,7 +147,7 @@ function runChecks(): void {
     `[check-evals] Checked ${skillNames.length} skill(s) for structure and standalone links.`,
   )
 
-  // 2. Shared sync freshness
+  // 2. Shared & examples sync freshness
   const sync = syncAllSkills({ checkOnly: true })
   if (sync.hasErrors || sync.hasDrift) {
     for (const res of sync.results) {
@@ -158,9 +164,22 @@ function runChecks(): void {
           `[sync] ${res.skill}: orphaned synced file(s): ${res.removed.join(', ')} (run pnpm skills:sync)`,
         )
       }
+      if (res.exampleErrors.length > 0) {
+        errors.push(`[sync] ${res.skill}: example sync error(s): ${res.exampleErrors.join('; ')}`)
+      }
+      if (res.exampleUpdated.length > 0) {
+        errors.push(
+          `[sync] ${res.skill}: out-of-date example file(s): ${res.exampleUpdated.join(', ')} (run pnpm skills:sync)`,
+        )
+      }
+      if (res.exampleRemoved.length > 0) {
+        errors.push(
+          `[sync] ${res.skill}: orphaned example file(s): ${res.exampleRemoved.join(', ')} (run pnpm skills:sync)`,
+        )
+      }
     }
   } else {
-    console.log('[check-evals] Shared references are synced and fresh.')
+    console.log('[check-evals] Shared references and curated examples are synced and fresh.')
   }
 
   // 3. Trigger suite validation
@@ -204,6 +223,9 @@ function runChecks(): void {
     errors.push('[content/cases] No gallery case Markdown files found.')
   }
 
+  const exampleOrdersBySkill = new Map<string, Map<number, string>>()
+  const exampleCountsBySkill = new Map<string, number>()
+
   for (const file of caseFiles) {
     const full = path.join(CONTENT_CASES_DIR, file)
     const fm = extractFrontmatter(readFileSync(full, 'utf8'))
@@ -234,6 +256,60 @@ function runChecks(): void {
       }
     }
 
+    const media = fm.data.media
+    if (media && typeof media === 'object' && !Array.isArray(media)) {
+      const mediaObj = media as Record<string, unknown>
+      if (mediaObj.status === 'ready') {
+        if (typeof mediaObj.outputKey !== 'string' || !mediaObj.outputKey.trim()) {
+          errors.push(`[content/cases/${file}] media.status=ready requires non-empty outputKey`)
+        }
+        if ('referenceKey' in mediaObj && mediaObj.referenceKey !== undefined) {
+          if (typeof mediaObj.referenceKey !== 'string' || !mediaObj.referenceKey.trim()) {
+            errors.push(`[content/cases/${file}] media.referenceKey must be a non-empty string`)
+          }
+        }
+      }
+    }
+
+    if ('skillExample' in fm.data && fm.data.skillExample !== undefined) {
+      const se = fm.data.skillExample
+      if (!se || typeof se !== 'object' || Array.isArray(se)) {
+        errors.push(`[content/cases/${file}] Field "skillExample" must be an object`)
+      } else {
+        const seObj = se as Record<string, unknown>
+        if (typeof seObj.group !== 'string' || !seObj.group.trim()) {
+          errors.push(`[content/cases/${file}] skillExample.group must be a non-empty string`)
+        }
+        if (typeof seObj.order !== 'number' || !Number.isInteger(seObj.order) || seObj.order <= 0) {
+          errors.push(`[content/cases/${file}] skillExample.order must be a positive integer`)
+        } else {
+          const orders = exampleOrdersBySkill.get(skillRef) ?? new Map<number, string>()
+          const prev = orders.get(seObj.order)
+          if (prev) {
+            errors.push(
+              `[content/cases/${file}] Duplicate skillExample.order=${seObj.order} for "${skillRef}" (already used by ${prev})`,
+            )
+          } else {
+            orders.set(seObj.order, file)
+            exampleOrdersBySkill.set(skillRef, orders)
+          }
+        }
+        if (typeof seObj.useWhen !== 'string' || !seObj.useWhen.trim()) {
+          errors.push(`[content/cases/${file}] skillExample.useWhen must be a non-empty string`)
+        }
+        if (
+          seObj.mode !== undefined &&
+          seObj.mode !== 'full-replica' &&
+          seObj.mode !== 'style-only' &&
+          seObj.mode !== 'composition-only' &&
+          seObj.mode !== 'diff-revision'
+        ) {
+          errors.push(`[content/cases/${file}] Invalid skillExample.mode "${String(seObj.mode)}"`)
+        }
+        exampleCountsBySkill.set(skillRef, (exampleCountsBySkill.get(skillRef) ?? 0) + 1)
+      }
+    }
+
     const promptText = typeof fm.data.prompt === 'string' ? fm.data.prompt : ''
     if (promptText.trim().length < 40) {
       errors.push(`[content/cases/${file}] Prompt is unexpectedly short`)
@@ -256,6 +332,67 @@ function runChecks(): void {
   console.log(
     `[check-evals] Audited ${caseFiles.length} gallery case(s) against prompt veto rules.`,
   )
+
+  // 5. Curated examples coverage, anchors, and slop audit per skill
+  for (const slug of skillNames) {
+    const skillFile = path.join(SKILLS_DIR, slug, 'SKILL.md')
+    if (!existsSync(skillFile)) continue
+    const groups = parseDeclaredExampleGroups(readFileSync(skillFile, 'utf8'))
+    if (groups.length === 0) continue
+
+    const count = exampleCountsBySkill.get(slug) ?? 0
+    if (count < 10) {
+      errors.push(`[skills/${slug}] Needs >= 10 curated skillExample cases (got ${count})`)
+    }
+
+    const examplesDir = path.join(SKILLS_DIR, slug, 'references', 'examples')
+    const indexPath = path.join(examplesDir, 'INDEX.md')
+    if (!existsSync(indexPath)) {
+      errors.push(`[skills/${slug}] Missing references/examples/INDEX.md`)
+      continue
+    }
+
+    for (const group of groups) {
+      const groupPath = path.join(examplesDir, `${group.slug}.md`)
+      if (!existsSync(groupPath)) {
+        errors.push(`[skills/${slug}] Missing declared example group file ${group.slug}.md`)
+      }
+    }
+
+    const indexContent = readFileSync(indexPath, 'utf8')
+    for (const match of indexContent.matchAll(MARKDOWN_LINK_RE)) {
+      const href = match[1].trim()
+      if (!href.startsWith('./')) continue
+      const [filePart, anchorPart] = href.split('#')
+      const targetPath = path.resolve(examplesDir, filePart)
+      if (!existsSync(targetPath)) {
+        errors.push(`[skills/${slug}/references/examples/INDEX.md] Missing target "${filePart}"`)
+        continue
+      }
+      if (anchorPart) {
+        const targetContent = readFileSync(targetPath, 'utf8')
+        const headings = [...targetContent.matchAll(/^#{1,6}\s+(.+)$/gm)].map((m) =>
+          slugifyHeading(m[1]),
+        )
+        if (!headings.includes(anchorPart)) {
+          errors.push(
+            `[skills/${slug}/references/examples/INDEX.md] Unresolved anchor "#${anchorPart}" in ${filePart}`,
+          )
+        }
+      }
+    }
+
+    for (const exFile of collectMarkdownFiles(examplesDir)) {
+      const exText = readFileSync(exFile, 'utf8')
+      const slopMatch = exText.match(BANNED_SLOP_RE)
+      if (slopMatch) {
+        errors.push(
+          `[${path.relative(ROOT_DIR, exFile)}] Banned slop token found: "${slopMatch[0]}"`,
+        )
+      }
+    }
+  }
+  console.log('[check-evals] Verified curated example packs and anchors.')
 
   if (errors.length > 0) {
     console.error(`\n[check-evals] FAILED with ${errors.length} error(s):`)

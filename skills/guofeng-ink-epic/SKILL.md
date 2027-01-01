@@ -10,6 +10,12 @@ primitives/composition-depth.md
 veto-checklists/universal-anti-slop.md
 -->
 
+<!-- image-skills:examples
+portraits-and-character: Portraits & Character Focus
+tactics-and-duels: Tactics, Foreshortening & Duels
+vistas-myth-and-aftermath: Vistas, Mythic Scale & Aftermath
+-->
+
 # Guofeng Ink Epic
 
 Generate bold, cinematic, full-bleed illustrations rooted in Chinese historical, wuxia, and mythological visual language. Fuse **expressive hand-inked dark brush outlines** with **rich painterly impasto shading** so every frame hits like a high-stakes animated cinema keyframe rather than flat cel-shaded anime or glossy 3D CG plastic.
@@ -20,7 +26,8 @@ Consult the bundled references as needed:
 - [Dramatic Lighting](./references/shared/primitives/dramatic-lighting.md)
 - [Composition & Depth](./references/shared/primitives/composition-depth.md)
 - [Universal Anti-Slop Veto](./references/shared/veto-checklists/universal-anti-slop.md)
-- [Guofeng Visual Lexicon & Worked Examples](./references/guofeng-visual-lexicon.md)
+- [Guofeng Visual Lexicon](./references/guofeng-visual-lexicon.md)
+- [Curated Examples Index (10 worked cases — load 1 matching group only)](./references/examples/INDEX.md)
 
 ## 1. Trigger & Anti-Trigger
 
@@ -42,18 +49,18 @@ Consult the bundled references as needed:
 
 Accept lightweight natural-language requests and infer missing defaults rather than interrogating the user:
 
-| Parameter      | Required | Default                    | Notes                                                                                                      |
-| -------------- | -------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `subject`      | Yes      | —                          | Character, action, duel, or battlefield narrative scene.                                                   |
-| `archetype`    | No       | Inferred from action/scale | One of `heroic-closeup`, `tactical-foreshortened`, or `frontier-vista`.                                    |
-| `aspect_ratio` | No       | `21:9`                     | Use `16:9` when the user asks for standard widescreen; keep portrait crops only if explicitly requested.   |
-| `mood`         | No       | `blazing dusk storm`       | Shifts temperature/atmosphere (e.g., `amber dust haze`, `crimson twilight gorge`, `monsoon charcoal sky`). |
+| Parameter      | Required | Default                    | Notes                                                                                                                                                                                              |
+| -------------- | -------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `subject`      | Yes      | —                          | Character, action, duel, or battlefield narrative scene.                                                                                                                                           |
+| `archetype`    | No       | Inferred from action/scale | Covers close-ups & portraits (`heroic-closeup`, `character-portrait`), foreshortened strategy/duels/cavalry (`tactical-foreshortened`), and wide vistas/mythic scale/aftermath (`frontier-vista`). |
+| `aspect_ratio` | No       | `21:9`                     | Use `16:9` for standard widescreen; use `3:4` or `4:5` vertical portrait when requested for towering or bust compositions.                                                                         |
+| `mood`         | No       | `blazing dusk storm`       | Shifts temperature/atmosphere (e.g., `amber dust haze`, `blood-ember closeup`, `monsoon ink night`, `ink snow squall`, `ember night river`, `stormy mythic dusk`, `ash ember hush`).               |
 
 If the user explicitly supplies Chinese calligraphy or title text, politely note that this skill generates clean, text-free full-bleed artwork (pure visual keyframe only) and strip the text overlay from the compiled prompt.
 
 ## 3. Prompt Compiler
 
-Assemble **one seamless universal natural-language prompt** following this exact 6-stage order so image generators lock composition, period authenticity, and brush-plus-impasto physics before finishing details:
+Assemble **one seamless universal natural-language prompt** following this exact 6-stage order so image generators lock composition, period authenticity, and brush-plus-impasto physics before finishing details. Read [Curated Examples Index](./references/examples/INDEX.md) first and open **only the single group file** matching the request (never load all 10 examples at once):
 
 1. **Framing & Archetype Staging:** Pick one signature staging blueprint (or adapt gently from the lexicon):
    - **`heroic-closeup`:** Extreme close-up or tight bust framing, low or eye-level confrontational gaze, intense angular brows and sharp jawline filling the frame, swept forward in dynamic momentum.

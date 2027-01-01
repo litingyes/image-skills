@@ -6,6 +6,8 @@ interface Props {
   outputUrl: string
   outputAlt: string
   aspectRatio: string
+  referenceLabel?: string
+  outputLabel?: string
 }
 
 function ratioStyle(aspectRatio: string): string {
@@ -22,6 +24,8 @@ export default function ComparisonSlider({
   outputUrl,
   outputAlt,
   aspectRatio,
+  referenceLabel = 'Reference',
+  outputLabel = 'Replica',
 }: Props) {
   const [split, setSplit] = useState(50)
 
@@ -73,10 +77,10 @@ export default function ComparisonSlider({
         </div>
 
         <span class="pointer-events-none absolute top-3.5 left-3.5 rounded-full bg-black/72 px-3 py-1 text-[0.6875rem] font-medium text-white backdrop-blur-xs">
-          Reference
+          {referenceLabel}
         </span>
         <span class="pointer-events-none absolute top-3.5 right-3.5 rounded-full bg-black/72 px-3 py-1 text-[0.6875rem] font-medium text-white backdrop-blur-xs">
-          Replica
+          {outputLabel}
         </span>
 
         <input
@@ -84,14 +88,15 @@ export default function ComparisonSlider({
           min={0}
           max={100}
           value={split}
-          aria-label="Compare reference image and generated replica"
+          aria-label={`Compare ${referenceLabel} and ${outputLabel}`}
           onInput={(event) => setSplit(Number((event.target as HTMLInputElement).value))}
           class="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
         />
       </div>
 
       <p class="font-mono text-xs text-muted">
-        Drag or use arrow keys to compare · {split}% reference / {100 - split}% replica
+        Drag or use arrow keys to compare · {split}% {referenceLabel.toLowerCase()} / {100 - split}%{' '}
+        {outputLabel.toLowerCase()}
       </p>
     </div>
   )

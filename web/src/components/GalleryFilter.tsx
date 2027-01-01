@@ -14,6 +14,7 @@ export type GalleryCaseItem = {
   thumbUrl: string | null
   avifUrl: string | null
   hasComparison: boolean
+  comparisonBadge?: string | null
   paletteGradient: string
   palettePreview: string[]
 }
@@ -317,9 +318,9 @@ export default function GalleryFilter({ cases }: Props) {
                           </div>
                         )}
 
-                        {item.hasComparison && (
+                        {item.comparisonBadge && (
                           <span class="pointer-events-none absolute top-3 left-3 rounded-full bg-black/72 px-2.5 py-1 text-[0.6875rem] font-medium text-white backdrop-blur-xs">
-                            Diff Loop
+                            {item.comparisonBadge}
                           </span>
                         )}
                       </div>

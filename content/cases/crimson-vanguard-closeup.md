@@ -4,6 +4,10 @@ summary: Extreme close-up warrior study anchored by bold ink brow contours, weat
 skill: guofeng-ink-epic
 shotType: extreme-closeup
 aspectRatio: '16:9'
+skillExample:
+  group: portraits-and-character
+  order: 1
+  useWhen: Extreme close-up warrior gaze with motion-blurred crimson silk ribbon and blood-ember rim light
 tags:
   - heroic-closeup
   - portrait

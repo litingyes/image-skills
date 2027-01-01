@@ -12,6 +12,7 @@ export default defineConfig({
       'web/.astro/**',
       'pnpm-lock.yaml',
       'skills/*/references/shared/**',
+      'skills/*/references/examples/**',
     ],
   },
   lint: {
@@ -21,7 +22,7 @@ export default defineConfig({
     },
   },
   staged: {
-    '{shared,skills}/**/*.md': 'node scripts/sync-skills.ts --stage',
+    '{shared,skills,content/cases}/**/*.md': 'node scripts/sync-skills.ts --stage',
     '*.{ts,tsx,js,mjs,cjs,json,jsonc,css,md,yaml,yml}': 'vp check --fix',
   },
 })

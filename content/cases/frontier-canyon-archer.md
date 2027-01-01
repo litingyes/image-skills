@@ -4,6 +4,10 @@ summary: Sweeping panoramic dusk vista pitting a lone airborne archer silhouette
 skill: guofeng-ink-epic
 shotType: sweeping-vista
 aspectRatio: '16:9'
+skillExample:
+  group: vistas-myth-and-aftermath
+  order: 7
+  useWhen: Panoramic extreme wide vista pairing a tiny airborne backlit silhouette against massive cliffs and charging cavalry
 tags:
   - frontier-vista
   - panorama

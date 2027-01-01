@@ -25,7 +25,19 @@ const cases = defineCollection({
       height: z.number().optional(),
       alt: z.string(),
       palettePreview: z.array(z.string()).optional(),
+      referenceLabel: z.string().optional(),
+      outputLabel: z.string().optional(),
     }),
+    skillExample: z
+      .object({
+        group: z.string(),
+        order: z.number().int().positive(),
+        useWhen: z.string(),
+        mode: z
+          .enum(['full-replica', 'style-only', 'composition-only', 'diff-revision'])
+          .optional(),
+      })
+      .optional(),
     comparison: z
       .object({
         preserveList: z.array(z.string()),
