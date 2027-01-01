@@ -9,13 +9,17 @@
     "check": "vp check",
     "deploy": "pnpm --filter @image-skills/web run deploy",
     "dev": "pnpm --filter @image-skills/web dev",
+    "eval:grade": "node scripts/eval-skills.ts grade",
+    "eval:init": "node scripts/eval-skills.ts init",
+    "eval:report": "node scripts/eval-skills.ts report",
+    "eval:review": "node scripts/eval-skills.ts review",
     "fmt": "vp fmt",
     "fmt:check": "vp fmt --check",
     "lint": "vp lint",
     "prepare": "vp config",
     "preview": "pnpm --filter @image-skills/web preview",
-    "skills:eval": "node scripts/check-evals.ts",
-    "skills:sync": "node scripts/sync-skills.ts"
+    "skills:sync": "node scripts/sync-skills.ts",
+    "skills:validate": "node scripts/validate-skills.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

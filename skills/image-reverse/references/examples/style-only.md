@@ -2,7 +2,7 @@
 
 # Style-Only Transfer (Zero Subject Bleed)
 
-Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighting logic, and constraint hygiene — never copy recurring props verbatim into unrelated scenes.
+Adapt structural framing, brushwork, lighting logic, and constraint hygiene — never copy recurring props verbatim into unrelated scenes.
 
 ## 01. Woodblock Espresso Bar
 

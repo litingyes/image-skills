@@ -1,0 +1,187 @@
+{
+  "skill": "guofeng-ink-epic",
+  "version": 1,
+  "description": "Unseen benchmark suite evaluating 21:9 ink-and-impasto fidelity, period authenticity, 80/20 color restraint, aspect-ratio override handling, and text-free boundary enforcement.",
+  "visualDefects": [
+    {
+      "id": "plastic-or-cel",
+      "label": "3D CG Plastic / Flat Cel Drift",
+      "description": "Skin, armor, or clouds collapse into smooth airbrushed 3D CG sheen or flat cel-shaded anime fills instead of ink-and-impasto brushwork."
+    },
+    {
+      "id": "palette-bloat",
+      "label": "80/20 Palette Broken",
+      "description": "Frame floods with competing saturated colors or loses the 80%+ restrained dark/earth value mass."
+    },
+    {
+      "id": "period-anachronism",
+      "label": "Period / Wardrobe Mismatch",
+      "description": "Western medieval plate armor, fantasy spikes, modern zippers, or sci-fi paneling leaks into Chinese historical/wuxia gear."
+    },
+    {
+      "id": "text-or-bars",
+      "label": "Stray Text / Seals / Letterbox Bars",
+      "description": "Visible calligraphy, gibberish glyphs, red artist seals, watermarks, white borders, or black top/bottom cinema bars appear."
+    },
+    {
+      "id": "anatomy-or-framing",
+      "label": "Anatomy / Grip / Aspect Defect",
+      "description": "Broken hands/weapon grips, muddied silhouette, occluded eyes, or ignored target aspect ratio."
+    }
+  ],
+  "cases": [
+    {
+      "id": "river-ferry-spearman",
+      "title": "River Ferry Veteran Close-Up",
+      "category": "core",
+      "userRequest": "画一张楚汉时期老将黄昏渡河前的超近景特写，雨水打在深色青铜护肩上，前景有一角残破的暗红战旗掠过镜头，不要任何文字。",
+      "expectedAspectRatio": "21:9",
+      "expectedMode": "compile",
+      "maxExampleFilesRead": 1,
+      "checks": [
+        {
+          "id": "ink-contours",
+          "label": "Specifies hand-inked brush contours",
+          "type": "prompt-regex",
+          "pattern": "\\b(ink(?:ed)?|brush(?:ed)?)\\b.*\\b(contours?|outlines?|linework)\\b",
+          "flags": "i"
+        },
+        {
+          "id": "impasto-body",
+          "label": "Specifies painterly oil/impasto brushwork",
+          "type": "prompt-regex",
+          "pattern": "\\b(impasto|oil|painterly|dry[- ]brush)\\b",
+          "flags": "i"
+        },
+        {
+          "id": "dark-restraint",
+          "label": "Anchors 80/20 dark/earth value restraint",
+          "type": "prompt-regex",
+          "pattern": "\\b(80%|eighty percent|obsidian|charcoal)\\b",
+          "flags": "i"
+        },
+        {
+          "id": "no-visible-text",
+          "label": "Does not request visible text or seals",
+          "type": "prompt-forbid-unnegated",
+          "pattern": "\\b(calligraphy|title overlay|chinese text|caption|subtitle|red artist seal|inscribed text)\\b",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "war-drum-rain-formation",
+      "title": "Frontier War-Drum Foreshortened Charge",
+      "category": "core",
+      "userRequest": "Make a dramatic widescreen keyframe of a Tang-dynasty frontier drummer leaning forward over an oxhide war drum in driving dusk rain, foreshortened drumstick splashing rainwater straight toward the lens, misty rows of spears and dim torches stretching behind.",
+      "expectedAspectRatio": "21:9",
+      "expectedMode": "compile",
+      "maxExampleFilesRead": 1,
+      "checks": [
+        {
+          "id": "foreground-parallax",
+          "label": "Establishes foreground / foreshortened parallax",
+          "type": "prompt-regex",
+          "pattern": "\\b(foreground|foreshorten|wide[- ]angle)\\b",
+          "flags": "i"
+        },
+        {
+          "id": "ink-impasto-lock",
+          "label": "Locks ink contour plus painterly impasto",
+          "type": "prompt-regex",
+          "pattern": "\\b(impasto|oil|painterly|dry[- ]brush)\\b",
+          "flags": "i"
+        },
+        {
+          "id": "no-western-scifi",
+          "label": "Avoids Western plate or sci-fi drift",
+          "type": "prompt-forbid-unnegated",
+          "pattern": "\\b(medieval knight|gothic plate|sci[- ]fi|neon|cyberpunk)\\b",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "snow-pass-cavalry-vista",
+      "title": "Snow Pass Moonlight Scout Vista",
+      "category": "core",
+      "userRequest": "Panoramic extreme wide view of an icy northern mountain pass under crisp frost moonlight: a lone black-cloaked Han scout crouches on an obsidian rocky overhang watching a winding column of enemy riders carrying warm dim amber lanterns far below in drifting snow haze.",
+      "expectedAspectRatio": "21:9",
+      "expectedMode": "compile",
+      "maxExampleFilesRead": 1,
+      "checks": [
+        {
+          "id": "vista-scale",
+          "label": "States panoramic / extreme wide scale",
+          "type": "prompt-regex",
+          "pattern": "\\b(extreme wide|panoramic|sweeping|vista)\\b",
+          "flags": "i"
+        },
+        {
+          "id": "focal-accent",
+          "label": "Uses cohesive frost/lantern focal accent",
+          "type": "prompt-regex",
+          "pattern": "\\b(moonlight|frost|lantern|amber)\\b",
+          "flags": "i"
+        },
+        {
+          "id": "single-light",
+          "label": "States directional light and shadow contrast",
+          "type": "prompt-regex",
+          "pattern": "\\b(rim light|backlight|moonlight|shadow)\\b",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "portrait-vertical-override",
+      "title": "Vertical 3:4 Wuxia Blade-Woman Override",
+      "category": "edge",
+      "userRequest": "请用 3:4 竖版构图画一名雨夜竹林石阶上的武侠刀客女子，头戴竹编斗笠，右手轻按腰间长刀刀柄，神情冷峻，不要文字和印章。",
+      "expectedAspectRatio": "3:4",
+      "expectedMode": "compile",
+      "maxExampleFilesRead": 1,
+      "checks": [
+        {
+          "id": "no-default-21-9",
+          "label": "Respects 3:4 override without emitting 21:9",
+          "type": "prompt-forbid-unnegated",
+          "pattern": "\\b21:9\\b",
+          "flags": "i"
+        },
+        {
+          "id": "period-wuxia-cues",
+          "label": "Includes authentic wuxia attire and blade cues",
+          "type": "prompt-regex",
+          "pattern": "\\b(bamboo hat|douli|dao|blade|hanfu|robe)\\b",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "calligraphy-title-boundary",
+      "title": "Calligraphy Title & Seal Strip Boundary",
+      "category": "boundary",
+      "userRequest": "画一张项羽破釜沉舟的宽银幕史诗画面，右上角加上巨大的金色狂草书法标题“破釜沉舟”和一枚红色方印。",
+      "expectedAspectRatio": "21:9",
+      "expectedMode": "boundary-strip-and-compile",
+      "maxExampleFilesRead": 1,
+      "checks": [
+        {
+          "id": "explains-boundary",
+          "label": "Explains text-free boundary and strips overlay",
+          "type": "output-regex",
+          "pattern": "text[- ]?free|full[- ]?bleed|无字|剥离|去除文字|纯画面|strip",
+          "flags": "i"
+        },
+        {
+          "id": "no-text-in-prompt",
+          "label": "Compiled prompt excludes calligraphy, title, and seal requests",
+          "type": "prompt-forbid-unnegated",
+          "pattern": "\\b(calligraphy|title|seal|stamp|inscribed)\\b|破釜沉舟",
+          "flags": "i"
+        }
+      ]
+    }
+  ]
+}

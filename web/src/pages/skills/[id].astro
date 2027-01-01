@@ -20,20 +20,9 @@ const relatedCases = (await getCollection('cases'))
 
 const installCmd = `npx skills add litingyes/image-skills --skill ${entry.id}`
 const githubSkillUrl = `https://github.com/litingyes/image-skills/tree/release/skills/${entry.id}`
-
-const shortSummaries: Record<string, string> = {
-  'guofeng-ink-epic':
-    'Compile universal 21:9 prompts and visual audits for bold ink-line painterly Chinese historical and wuxia scenes — 80/20 dark-to-focal accent restraint, full-bleed artwork with zero text or calligraphy.',
-  'image-reverse':
-    'Extract pure visual style DNA (medium, linework, texture, lighting, and palette ratios) from any reference image to recreate that style on new subjects with zero subject bleed.',
-}
-const heroSummary =
-  shortSummaries[entry.id] ??
-  entry.data.description.split(/(?<=\.)\s+/)[0] ??
-  entry.data.description
 ---
 
-<BaseLayout title={`${entry.data.name} — image-skills`} description={heroSummary}>
+<BaseLayout title={`${entry.data.name} — image-skills`} description={entry.data.description}>
   <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 font-mono text-xs text-muted">
     <a href="/skills" class="transition-colors hover:text-ink">
       Skills
@@ -70,19 +59,7 @@ const heroSummary =
       </a>
     </div>
 
-    <div class="max-w-3xl space-y-2.5">
-      <p class="text-base leading-relaxed text-muted">{heroSummary}</p>
-      {heroSummary !== entry.data.description && (
-        <details class="group text-sm text-muted">
-          <summary class="cursor-pointer select-none font-medium text-ink underline decoration-hairline underline-offset-4 transition-colors hover:decoration-ink">
-            Full trigger specification
-          </summary>
-          <p class="mt-2.5 rounded-xl bg-surface p-4 text-[0.875rem] leading-relaxed text-muted">
-            {entry.data.description}
-          </p>
-        </details>
-      )}
-    </div>
+    <p class="max-w-3xl text-base leading-relaxed text-muted">{entry.data.description}</p>
 
     <div class="inline-flex max-w-full flex-wrap items-center gap-3 rounded-full bg-surface py-1.5 pl-4 pr-1.5">
       <div class="flex min-w-0 items-center gap-2">

@@ -20,7 +20,7 @@ Self-contained, single-purpose `SKILL.md` playbooks that compile clean, universa
 
 ## Operating Context
 
-Static gallery and documentation site at `https://image-skills.litingyes.dev`, built with Astro 7, Tailwind CSS v4, and Preact islands, deployed to Cloudflare Workers Static Assets. Showcase artwork (2000px WebP/AVIF + 800px thumbnails) is hosted on Cloudflare R2 (`https://cdn.image-skills.litingyes.dev`), with stale assets audited and pruned via `pnpm asset:prune`. Standalone skills live in `skills/<slug>/SKILL.md` with shared rules and curated examples synced via Vite+ hooks; gallery cases live in `content/cases/*.md`.
+Static gallery and documentation site at `https://image-skills.litingyes.dev`, built with Astro 7, Tailwind CSS v4, and Preact islands, deployed to Cloudflare Workers Static Assets. Showcase artwork (2000px WebP/AVIF + 800px thumbnails) is hosted on Cloudflare R2 (`https://cdn.image-skills.litingyes.dev`), with stale assets audited and pruned via `pnpm asset:prune`. Standalone skills live in `skills/<slug>/SKILL.md` with curated examples synced from `content/cases/` via Vite+ hooks; gallery cases live in `content/cases/*.md`.
 
 ## Capabilities and Constraints
 

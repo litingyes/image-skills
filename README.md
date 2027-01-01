@@ -26,11 +26,11 @@ npx skills add litingyes/image-skills --skill image-reverse
 | [`guofeng-ink-epic`](./skills/guofeng-ink-epic/SKILL.md) | `21:9` Chinese historical and wuxia ink-line painterly epic illustrations | Bold hand-inked contours + impasto oil shading, 80%+ dark base with <= 20% single focal accent (default crimson), full-bleed with zero text/seals |
 | [`image-reverse`](./skills/image-reverse/SKILL.md)       | Pure `style-only` visual DNA extraction from reference images             | Transfers medium physics, linework, grain, lighting, and palette ratios onto new subjects or `[INSERT SUBJECT]` templates with zero subject bleed |
 
-Every `SKILL.md` follows a crisp 4-section contract: **Trigger & Anti-Trigger**, **Input Contract**, **Prompt Compiler**, and **Veto Checklist**.
+Every `SKILL.md` follows a crisp 4-section contract: **Scope & Boundaries**, **Input Contract**, **Prompt Compiler**, and **Veto Checklist**.
 
 ## Example Prompts
 
-Once installed, trigger a skill directly with natural language:
+Once installed, invoke a skill directly with your request:
 
 - **Guofeng ink-line keyframe (`guofeng-ink-epic`):**
   > Create a 21:9 ink-line painterly illustration of a lone Tang-dynasty archer holding a narrow frontier canyon at dusk, wind sweeping a crimson scarf against obsidian cliffs.

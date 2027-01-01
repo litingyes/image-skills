@@ -11,3 +11,4 @@ web/.astro/
 coverage/
 web/.impeccable/review/
 web/.impeccable/config.local.json
+evals/runs/

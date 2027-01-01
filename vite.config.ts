@@ -11,18 +11,18 @@ export default defineConfig({
       'web/dist/**',
       'web/.astro/**',
       'pnpm-lock.yaml',
-      'skills/*/references/shared/**',
       'skills/*/references/examples/**',
+      'evals/runs/**',
     ],
   },
   lint: {
-    ignorePatterns: ['dist/**', 'web/dist/**', 'web/.astro/**', '**/*.astro'],
+    ignorePatterns: ['dist/**', 'web/dist/**', 'web/.astro/**', '**/*.astro', 'evals/runs/**'],
     rules: {
       eqeqeq: 'error',
     },
   },
   staged: {
-    '{shared,skills,content/cases}/**/*.md': 'node scripts/sync-skills.ts --stage',
+    '{skills,content/cases}/**/*.md': 'node scripts/sync-skills.ts --stage',
     '*.{ts,tsx,js,mjs,cjs,json,jsonc,css,md,yaml,yml}': 'vp check --fix',
   },
 })

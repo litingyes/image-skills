@@ -10,32 +10,19 @@ const counts = new Map<string, number>()
 for (const c of cases) {
   counts.set(c.data.skill, (counts.get(c.data.skill) ?? 0) + 1)
 }
-
-const shortSummaries: Record<string, string> = {
-  'guofeng-ink-epic':
-    'Compile universal 21:9 prompts and visual audits for bold ink-line painterly Chinese historical and wuxia scenes — 80/20 dark-to-focal accent restraint, full-bleed artwork with zero text or calligraphy.',
-  'image-reverse':
-    'Extract pure visual style DNA (medium, linework, texture, lighting, and palette ratios) from any reference image to recreate that style on new subjects with zero subject bleed.',
-}
-
-function summarizeSkill(id: string, description: string): string {
-  if (shortSummaries[id]) return shortSummaries[id]
-  const firstSentence = description.split(/(?<=\.)\s+/)[0] ?? description
-  return firstSentence
-}
 ---
 
 <BaseLayout
   title="Skills — image-skills"
-  description="Standalone SKILL.md playbooks synced with shared primitives and veto audits."
+  description="Self-contained SKILL.md playbooks with curated examples and veto audits."
 >
   <header class="mb-10 max-w-2xl space-y-3 pt-2">
     <h1 class="font-display text-[clamp(2rem,3.6vw,2.85rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
       Agent Skills
     </h1>
     <p class="text-[0.96875rem] leading-relaxed text-muted">
-      Standalone <code>SKILL.md</code> playbooks synced with shared primitives and veto audits.
-      Install one skill or the whole pack.
+      Self-contained <code>SKILL.md</code> playbooks with curated examples and veto audits. Install
+      one skill or the whole pack.
     </p>
   </header>
 
@@ -53,9 +40,7 @@ function summarizeSkill(id: string, description: string): string {
               </span>
               <span class="font-mono text-xs text-muted">{countLabel}</span>
             </div>
-            <p class="text-[0.9375rem] leading-relaxed text-muted">
-              {summarizeSkill(skill.id, skill.data.description)}
-            </p>
+            <p class="text-[0.9375rem] leading-relaxed text-muted">{skill.data.description}</p>
           </div>
 
           <div class="space-y-4">

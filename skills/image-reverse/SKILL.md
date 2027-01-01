@@ -1,11 +1,7 @@
 ---
 name: image-reverse
-description: Extract pure visual style DNA (rendering medium, linework and edge physics, surface grain, lighting logic, and quantified color ratios) from any reference image into a clean, reusable universal English natural-language prompt for a new subject or [INSERT SUBJECT] template with zero subject or layout bleed. Use whenever the user shares a reference image and wants to extract, bottle, or transfer ONLY its art style, texture, palette, or lighting mood onto an unrelated subject.
+description: Extract pure visual style DNA (rendering medium, linework, surface grain, lighting logic, and quantified color ratios) from a reference image into a universal English prompt for a new subject or [INSERT SUBJECT] template with zero subject bleed.
 ---
-
-<!-- image-skills:shared
-veto-checklists/universal-anti-slop.md
--->
 
 <!-- image-skills:examples
 style-only: Style-Only Transfer (Zero Subject Bleed)
@@ -15,27 +11,23 @@ style-only: Style-Only Transfer (Zero Subject Bleed)
 
 Extract **only** the transferable visual style DNA from a reference image — medium physics, linework/edge behavior, surface grain, color value ratios, and lighting logic — and compile a clean universal prompt that renders an unrelated subject in that exact visual language with **zero subject or era bleed**.
 
-Consult the bundled references as needed:
+Consult the bundled local references on demand:
 
-- [Universal Anti-Slop Veto](./references/shared/veto-checklists/universal-anti-slop.md)
-- [Style-DNA Extraction Guide & Bleed Traps](./references/reverse-extraction-guide.md)
-- [Curated Examples Index (style-only worked cases)](./references/examples/INDEX.md)
+- [Style-DNA Extraction Guide & Bleed Traps](./references/reverse-extraction-guide.md) — open on demand for medium-specific anti-drift guards and bleed-trap rewrites.
+- [Curated Style-Only Examples](./references/examples/style-only.md) — skim on demand to calibrate specificity without copying nouns or phrasing.
 
-## 1. Trigger & Anti-Trigger
+## 1. Scope & Boundaries
 
-**Trigger when** the user:
+**In Scope:**
 
-- Supplies a reference image and asks to extract **only** its art style, rendering medium, brushwork, grain, color palette, or lighting mood.
-- Wants to apply a reference image's visual look to a **different subject**, era, or setting without leaking original characters, props, or landmarks.
-- Wants a reusable `[INSERT SUBJECT]` style-template prompt derived from an attached reference image.
+- Extracting transferable visual style DNA (medium physics, linework/edge behavior, surface grain, quantified color value ratios, lighting logic) from a user-supplied reference image.
+- Applying that pure style DNA to a different subject, era, or setting — or emitting a reusable `[INSERT SUBJECT]` template — with strict zero subject bleed.
 
-**Do NOT trigger when** the user:
+**Out of Scope & Handling:**
 
-- Wants to generate a new scene from scratch with no reference image (route to the matching scenario/style skill instead, such as `guofeng-ink-epic`).
-- Asks for a 1:1 full-scene replica copying the original subject, characters, costume, and props verbatim.
-- Asks for composition-only or camera-geometry-only borrowing while discarding the reference medium and palette.
-- Asks for diff-revision defect repair on a drifted generated draft compared against a target image.
-- Asks for OCR transcription, object counting, UI code extraction, or factual chart reading.
+- **No reference image provided:** Ask the user to attach or share a reference image before extracting style DNA, or suggest a scratch-generation skill (e.g., `guofeng-ink-epic`) if designing from scratch.
+- **1:1 full-scene replica, composition-only geometry borrowing, or diff-repair on a drifted draft:** Explain that `image-reverse` enforces strict subject quarantine for pure `style-only` extraction, and ask whether to proceed with style-only extraction or handle the task outside this skill.
+- **OCR transcription, object counting, factual chart reading, or UI-to-code conversion:** Decline style extraction and handle directly with normal vision analysis or coding.
 
 ## 2. Input Contract
 
@@ -51,7 +43,7 @@ Never invent visual traits that cannot be justified from the pixels. If the imag
 
 ### Phase A — Subject Quarantine & 4-Axis Style-DNA Extraction
 
-First read [Curated Examples Index](./references/examples/INDEX.md) and consult [`style-only.md`](./references/examples/style-only.md) to calibrate extraction specificity without copying nouns. Inspect the reference image through a strict quarantine-first sequence:
+Consult [Style-DNA Extraction Guide & Bleed Traps](./references/reverse-extraction-guide.md) and skim [Curated Style-Only Examples](./references/examples/style-only.md) on demand to calibrate extraction specificity without copying nouns or phrasing. Inspect the reference image through a strict quarantine-first sequence:
 
 0. **Quarantine & Discard Reference Nouns:** Explicitly list the reference image's concrete subjects, props, attire, architecture, animals, era, and signature pose/camera layout so you can **discard every one of them** before writing the prompt.
 1. **`[Medium & Surface Physics]`:** Physical medium (woodblock print, opaque matte gouache, oil impasto + ink, 35mm analog film, watercolor wash, etc.), pigment opacity or translucency, substrate grain/tooth/film grain, and **sheen ceiling** (chalky matte, satin, brushed metal glints, wet reflection ceiling).
@@ -61,28 +53,34 @@ First read [Curated Examples Index](./references/examples/INDEX.md) and consult 
 
 ### Phase B — Zero-Bleed Style Prompt Assembly
 
-Assemble **one seamless, universal English natural-language prompt** in this order:
+Assemble **one seamless, universal English natural-language prompt** in this order. **Prompt Density & Graphic Economy Budget:** aim for **200–320 words** in one focused paragraph — stage **1 primary focal scene plus 2–3 key objects**, avoiding sprawling prop inventories (AC units, sagging wires, extra bottles, crowded shelves) that push generators into fine architectural pen-drawing instead of the extracted medium:
 
-1. **Neutral Framing & New Subject:** Declare aspect ratio and full-bleed framing, then introduce `new_subject` (or `[INSERT SUBJECT]`) cleanly in its own era, setting, and props.
-2. **Medium, Linework & Anti-Drift Guards:** Embed `[Medium & Surface Physics]` and `[Linework & Edge Behavior]` verbatim, paired immediately with **1–2 explicit anti-drift negative medium guards** countering what models reflexively inject (e.g., `strictly zero black outlines`, `zero glossy 3D CGI plastic sheen`, `zero photographic lens blur`, `zero neon glow`).
-3. **Color Ratios & Lighting Physics:** Apply `[Color Architecture & Value Ratios]` and `[Lighting Logic & Atmosphere]` cleanly onto the **new subject's own surfaces** rather than referencing original materials or landmarks.
+1. **Neutral Framing & New Subject:** Declare aspect ratio and full-bleed framing, then introduce `new_subject` (or `[INSERT SUBJECT]`) cleanly in its own era, setting, and minimal core props.
+2. **Medium, Linework & Anti-Drift Guards:** Embed `[Medium & Surface Physics]` and `[Linework & Edge Behavior]` verbatim — preserving **stroke scale and graphic simplification** (e.g., chunky chalky gouache color blocks, or flat bold woodblock pigment planes with generous uninked paper reserves) — paired immediately with **1–2 explicit anti-drift negative medium guards** countering what models reflexively inject (e.g., `zero glossy 3D CGI plastic sheen`, `zero photographic lens blur`, `zero neon glow`). **No Outline-Backdoor Rule:** when the reference is borderless (e.g., matte gouache, soft pastel), state `strictly zero black outlines, zero ink contour lines, zero drawn dark linework` and **do NOT describe dark recess strokes, dark seam lines, or thin dark outline accents** (they trick generators into outlining railings, shelves, and edges).
+3. **Color Ratios & Lighting Physics:** Apply `[Color Architecture & Value Ratios]` and `[Lighting Logic & Atmosphere]` cleanly onto the **new subject's own surfaces** rather than referencing original materials or landmarks. **Lighting Source Economy:** match the reference's exact light-source count and dominance — when the reference relies on one dramatic directional light source and 80/20 shadow restraint, assign **strictly ONE dominant light source** in the new scene (do NOT stack a hanging lamp + open stove fire + glowing horizon break simultaneously).
 4. **Subject-Bleed Fence:** When the reference image carries strong genre gravity (coastal waves, autumn cottages, historical armor, samurai banners), explicitly negate the **top 2–4 iconic reference motifs** (e.g., `zero ocean waves, zero coastal pines, zero ancient armor`).
 5. **Clean-Frame Closure:** Close edge-to-edge full-bleed artwork with zero text, zero watermarks, zero signatures, zero artist seals, and zero outer borders.
 
-### Output Format
+### Output & Execution Mode
 
-Return concise, directly usable output:
-
-1. **Medium & Aspect Estimate** (1 short line).
-2. **4-Axis Style DNA & Quarantined Source Motifs** (compact bulleted extraction across the 4 style axes plus the explicit list of discarded reference nouns).
-3. **Compiled Universal Prompt** (one copy-ready English natural-language paragraph targeting `new_subject` or `[INSERT SUBJECT]` — zero banned buzzwords).
+- **Prompt-only (default):** Return concise, directly usable output:
+  1. **Medium & Aspect Estimate** (1 short line).
+  2. **4-Axis Style DNA & Quarantined Source Motifs** (compact bulleted extraction across the 4 style axes plus the explicit list of discarded reference nouns).
+  3. **Compiled Universal Prompt** (one copy-ready English natural-language paragraph targeting `new_subject` or `[INSERT SUBJECT]` — zero banned buzzwords).
+- **Direct generation (when an image tool is available and requested):** Complete Phase A + B and pass all Pre-Flight checks first, generate the image, then run the Render Audit against the original reference before delivering or revising.
 
 ## 4. Veto Checklist
 
-Verify before delivering the extracted prompt:
+### Pre-Flight (Before Output or Generation)
 
 - [ ] **Zero Subject & Era Bleed:** Scan every noun in the compiled prompt — no character, weapon, garment, animal, vehicle, architecture, or landmark from the reference image survives outside the explicit negated bleed fence.
-- [ ] **Concrete Medium Physics + Anti-Drift Guard:** Observable pigment, tooth, stroke, grain, and sheen ceiling replace vague labels ("cool style", "painterly vibe"), backed by 1–2 explicit negative medium guards.
-- [ ] **Quantified Palette & Light Fidelity:** Dominant value mass, supporting hues, focal accent cap, light direction/hardness, and shadow tint match the reference accurately without inheriting dark-epic bias unless present in the source image.
+- [ ] **Concrete Medium Physics, Stroke Scale & No Outline-Backdoor:** Observable pigment, tooth, stroke scale, graphic simplification, grain, and sheen ceiling replace vague labels, backed by 1–2 explicit negative medium guards. For borderless media, confirm `strictly zero black outlines, zero ink contour lines, zero drawn dark linework` with zero dark recess/seam line descriptors sneaking outlines back in.
+- [ ] **Prompt Density, Uncluttered Staging & Light-Source Economy:** Prompt stays focused (~200–320 words, 1 primary focal scene + 2–3 key objects, no overcrowded prop lists), color ratios and light hardness match the reference accurately without unprompted dark/epic bias, and single-light references stay locked to **strictly ONE dominant light source**.
 - [ ] **Unintended Artifact Suppression:** Never carry over corner watermarks, red artist seals, white paper margins, social-media bars, UI screenshots, compression artifacts, or accidental black letterbox edges.
-- [ ] **Zero Slop Tokens:** Confirm none of the banned buzzwords from [Universal Anti-Slop Veto](./references/shared/veto-checklists/universal-anti-slop.md) appear anywhere in the prompt.
+- [ ] **Zero Banned Slop Tokens:** Confirm none of these empty buzzwords appear anywhere in the prompt: `masterpiece`, `best quality`, `top quality`, `8k`, `4k`, `16k`, `ultra detailed`, `insanely detailed`, `hyper detailed`, `trending on artstation`, `award winning`, `hyperrealistic`, `unreal engine`, `octane render`. Name real physical details instead.
+
+### Render Audit (After Generation or Image Review)
+
+- [ ] **Style-DNA Fidelity:** Compare the rendered image side-by-side against the reference across medium texture, linework/edge physics, sheen ceiling, color value ratios, and lighting split — reject drift toward generic digital polish or wrong outline behavior.
+- [ ] **Zero Leaked Motifs:** Inspect the generated pixels directly to ensure none of the quarantined source subjects, props, architecture, or era markers leaked through.
+- [ ] **Clean Full-Bleed Perimeter:** Confirm edge-to-edge canvas with zero stray text, watermarks, red artist seals, white paper margins, decorative borders, or black letterbox bars.
