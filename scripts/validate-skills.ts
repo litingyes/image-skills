@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse as parseYaml } from 'yaml'
+import { extractRenderAuditDefects } from './eval-skills.ts'
 import {
   parseDeclaredExampleGroups,
   parseDeclaredValidateRules,
@@ -12,16 +13,7 @@ import {
 } from './sync-skills.ts'
 
 const CONTENT_CASES_DIR = path.join(ROOT_DIR, 'content', 'cases')
-const EVAL_SUITES_DIR = path.join(ROOT_DIR, 'evals', 'suites')
-
-const VALID_EVAL_CATEGORIES = new Set(['core', 'edge', 'boundary', 'template'])
-const VALID_EVAL_MODES = new Set([
-  'compile',
-  'boundary-strip-and-compile',
-  'boundary-clarify-or-decline',
-])
-const VALID_EVAL_CHECK_TYPES = new Set(['prompt-regex', 'prompt-forbid-unnegated', 'output-regex'])
-const KEBAB_CASE_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const LEGACY_EVAL_SUITES_DIR = path.join(ROOT_DIR, 'evals', 'suites')
 
 const REQUIRED_HEADINGS = [
   'Scope & Boundaries',
@@ -210,6 +202,7 @@ function runValidation(): void {
     errors.push('[content/cases] No gallery case Markdown files found.')
   }
 
+  const totalCasesBySkill = new Map<string, number>()
   const exampleOrdersBySkill = new Map<string, Map<number, string>>()
   const exampleCountsBySkill = new Map<string, number>()
 
@@ -230,6 +223,8 @@ function runValidation(): void {
     const skillRef = String(fm.data.skill ?? '')
     if (!skillNames.includes(skillRef)) {
       errors.push(`[content/cases/${file}] Unknown skill "${skillRef}"`)
+    } else {
+      totalCasesBySkill.set(skillRef, (totalCasesBySkill.get(skillRef) ?? 0) + 1)
     }
 
     if ('model' in fm.data) {
@@ -383,170 +378,45 @@ function runValidation(): void {
   }
   console.log('[validate-skills] Verified curated example packs and anchors.')
 
-  // 5. Eval benchmark suites schema & regex validity
-  if (!existsSync(EVAL_SUITES_DIR)) {
-    errors.push('[evals/suites] Directory missing')
-  } else {
-    const suiteFiles = readdirSync(EVAL_SUITES_DIR)
-      .filter((f) => f.endsWith('.json'))
-      .sort()
-    const skillSet = new Set(skillNames)
-
-    for (const file of suiteFiles) {
-      const slug = file.replace(/\.json$/, '')
-      if (!skillSet.has(slug)) {
-        errors.push(`[evals/suites/${file}] Orphaned suite does not match any skill under skills/`)
-      }
-    }
-
-    for (const slug of skillNames) {
-      const suitePath = path.join(EVAL_SUITES_DIR, `${slug}.json`)
-      if (!existsSync(suitePath)) {
-        errors.push(`[evals/suites/${slug}.json] Missing benchmark suite for skill "${slug}"`)
-        continue
-      }
-
-      let suite: Record<string, unknown>
-      try {
-        const parsed = JSON.parse(readFileSync(suitePath, 'utf8'))
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          errors.push(`[evals/suites/${slug}.json] Suite root must be a JSON object`)
-          continue
-        }
-        suite = parsed as Record<string, unknown>
-      } catch (err) {
-        errors.push(`[evals/suites/${slug}.json] Invalid JSON: ${(err as Error).message}`)
-        continue
-      }
-
-      if (suite.skill !== slug) {
-        errors.push(
-          `[evals/suites/${slug}.json] suite.skill "${String(suite.skill)}" must match "${slug}"`,
-        )
-      }
-      if (
-        typeof suite.version !== 'number' ||
-        !Number.isInteger(suite.version) ||
-        suite.version < 1
-      ) {
-        errors.push(`[evals/suites/${slug}.json] suite.version must be a positive integer`)
-      }
-
-      const defects = suite.visualDefects
-      if (!Array.isArray(defects) || defects.length === 0) {
-        errors.push(`[evals/suites/${slug}.json] visualDefects must be a non-empty array`)
-      } else {
-        const defectIds = new Set<string>()
-        for (const item of defects) {
-          if (!item || typeof item !== 'object' || Array.isArray(item)) {
-            errors.push(`[evals/suites/${slug}.json] visualDefects entries must be objects`)
-            continue
-          }
-          const d = item as Record<string, unknown>
-          const dId = typeof d.id === 'string' ? d.id.trim() : ''
-          if (!dId || defectIds.has(dId)) {
-            errors.push(
-              `[evals/suites/${slug}.json] visualDefects entry has missing or duplicate id "${dId}"`,
-            )
-          } else {
-            defectIds.add(dId)
-          }
-          if (typeof d.label !== 'string' || !d.label.trim()) {
-            errors.push(`[evals/suites/${slug}.json] visualDefects "${dId}" missing label`)
-          }
-          if (typeof d.description !== 'string' || !d.description.trim()) {
-            errors.push(`[evals/suites/${slug}.json] visualDefects "${dId}" missing description`)
-          }
-        }
-      }
-
-      const cases = suite.cases
-      if (!Array.isArray(cases) || cases.length === 0) {
-        errors.push(`[evals/suites/${slug}.json] cases must be a non-empty array`)
-        continue
-      }
-
-      const caseIds = new Set<string>()
-      for (const item of cases) {
-        if (!item || typeof item !== 'object' || Array.isArray(item)) {
-          errors.push(`[evals/suites/${slug}.json] cases entries must be objects`)
-          continue
-        }
-        const c = item as Record<string, unknown>
-        const cId = typeof c.id === 'string' ? c.id.trim() : ''
-        if (!KEBAB_CASE_RE.test(cId)) {
-          errors.push(`[evals/suites/${slug}.json] case.id "${cId}" must be kebab-case`)
-        } else if (caseIds.has(cId)) {
-          errors.push(`[evals/suites/${slug}.json] Duplicate case.id "${cId}"`)
-        } else {
-          caseIds.add(cId)
-        }
-        if (typeof c.title !== 'string' || !c.title.trim()) {
-          errors.push(`[evals/suites/${slug}.json] case "${cId}" missing title`)
-        }
-        if (typeof c.userRequest !== 'string' || !c.userRequest.trim()) {
-          errors.push(`[evals/suites/${slug}.json] case "${cId}" missing userRequest`)
-        }
-        if (typeof c.category !== 'string' || !VALID_EVAL_CATEGORIES.has(c.category)) {
-          errors.push(
-            `[evals/suites/${slug}.json] case "${cId}" invalid category "${String(c.category)}"`,
-          )
-        }
-        if (
-          c.expectedMode !== undefined &&
-          (typeof c.expectedMode !== 'string' || !VALID_EVAL_MODES.has(c.expectedMode))
-        ) {
-          errors.push(
-            `[evals/suites/${slug}.json] case "${cId}" invalid expectedMode "${String(c.expectedMode)}"`,
-          )
-        }
-
-        const checks = c.checks
-        if (!Array.isArray(checks)) {
-          errors.push(`[evals/suites/${slug}.json] case "${cId}" checks must be an array`)
-          continue
-        }
-        for (const chkItem of checks) {
-          if (!chkItem || typeof chkItem !== 'object' || Array.isArray(chkItem)) {
-            errors.push(`[evals/suites/${slug}.json] case "${cId}" check entry must be an object`)
-            continue
-          }
-          const chk = chkItem as Record<string, unknown>
-          const chkId = typeof chk.id === 'string' ? chk.id.trim() : ''
-          const chkType = typeof chk.type === 'string' ? chk.type : ''
-          const chkPattern = typeof chk.pattern === 'string' ? chk.pattern : ''
-          const chkFlags = typeof chk.flags === 'string' ? chk.flags : 'i'
-          if (!chkId) {
-            errors.push(`[evals/suites/${slug}.json] case "${cId}" check missing id`)
-          }
-          if (typeof chk.label !== 'string' || !chk.label.trim()) {
-            errors.push(`[evals/suites/${slug}.json] case "${cId}" check "${chkId}" missing label`)
-          }
-          if (!VALID_EVAL_CHECK_TYPES.has(chkType)) {
-            errors.push(
-              `[evals/suites/${slug}.json] case "${cId}" check "${chkId}" invalid type "${chkType}"`,
-            )
-          }
-          if (!chkPattern) {
-            errors.push(
-              `[evals/suites/${slug}.json] case "${cId}" check "${chkId}" missing pattern`,
-            )
-          } else {
-            try {
-              new RegExp(chkPattern, chkFlags)
-            } catch (err) {
-              errors.push(
-                `[evals/suites/${slug}.json] case "${cId}" check "${chkId}" invalid regex: ${(err as Error).message}`,
-              )
-            }
-          }
-        }
-      }
-    }
-    console.log(
-      `[validate-skills] Verified eval benchmark suites for ${skillNames.length} skill(s).`,
+  // 5. Eval readiness (single source of truth: content/cases/ + SKILL.md Render Audit)
+  if (existsSync(LEGACY_EVAL_SUITES_DIR)) {
+    errors.push(
+      '[evals/suites] Legacy evals/suites/ directory is deprecated; evals now read directly from content/cases/ and SKILL.md Render Audit',
     )
   }
+
+  for (const slug of skillNames) {
+    const caseCount = totalCasesBySkill.get(slug) ?? 0
+    if (caseCount < 1) {
+      errors.push(
+        `[skills/${slug}] Needs >= 1 gallery case in content/cases/ to drive showcase and evals`,
+      )
+    }
+
+    const skillFile = path.join(SKILLS_DIR, slug, 'SKILL.md')
+    if (!existsSync(skillFile)) continue
+    const defects = extractRenderAuditDefects(readFileSync(skillFile, 'utf8'))
+    if (defects.length === 0) {
+      errors.push(
+        `[skills/${slug}] Missing parseable checklist items under "### Render Audit" in SKILL.md`,
+      )
+      continue
+    }
+    const seenIds = new Set<string>()
+    for (const d of defects) {
+      if (!d.id || seenIds.has(d.id)) {
+        errors.push(`[skills/${slug}] Duplicate or empty Render Audit defect id "${d.id}"`)
+      } else {
+        seenIds.add(d.id)
+      }
+      if (!d.label || !d.description) {
+        errors.push(`[skills/${slug}] Render Audit defect "${d.id}" missing label or description`)
+      }
+    }
+  }
+  console.log(
+    `[validate-skills] Verified eval readiness (cases + Render Audit defects) for ${skillNames.length} skill(s).`,
+  )
 
   if (errors.length > 0) {
     console.error(`\n[validate-skills] FAILED with ${errors.length} error(s):`)

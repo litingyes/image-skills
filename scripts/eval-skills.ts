@@ -3,6 +3,7 @@ import { randomInt } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { parse as parseYaml } from 'yaml'
 import {
   renderBlindReviewHtml,
   type ReviewCase,
@@ -12,11 +13,16 @@ import {
   type ReviewSide,
   type SideIdentity,
 } from './eval-review-html.ts'
+import { R2 } from './r2.ts'
+import {
+  CONTENT_CASES_DIR,
+  parseDeclaredExampleGroups,
+  parseDeclaredValidateRules,
+} from './sync-skills.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 export const ROOT_DIR = path.resolve(__dirname, '..')
 export const SKILLS_DIR = path.join(ROOT_DIR, 'skills')
-export const EVAL_SUITES_DIR = path.join(ROOT_DIR, 'evals', 'suites')
 export const EVAL_RUNS_DIR = path.join(ROOT_DIR, 'evals', 'runs')
 
 const BANNED_SLOP_RE =
@@ -26,6 +32,10 @@ const CLEAN_FRAME_RE = /\b(full[- ]?bleed|edge[- ]to[- ]edge)\b/i
 const CLEAN_FRAME_NEG_RE = /\b(zero|no|without)\b[^.\n]*\b(text|watermarks?|borders?|letterbox)\b/i
 const ANTI_DRIFT_RE =
   /\b(?:zero|no|never|without)\s+(?:any\s+|flat\s+|smooth\s+|sterile\s+)?(?:cel[- ]?shaded|glossy|3d\s+cg|cgi|plastic|photographic|black\s+outlines?|neon|airbrushed|digital|vector)\b/i
+const NEGATED_TEXT_CLAUSES_RE =
+  /\b(?:zero|no|without)\s+(?:visible\s+)?(?:text|calligraphy|titles?|red artist seals?|seals?|watermarks?|signatures?|captions?|subtitles?|decorative borders?|borders?|black (?:top\/bottom )?(?:cinema )?letterbox bars?|letterbox bars?|gibberish glyphs?|ui overlays?)\b/gi
+const FORBIDDEN_VISIBLE_TEXT_RE =
+  /\b(calligraphy|title overlay|chinese text|caption|subtitle|watermarked|inscribed text|brush title)\b/i
 const EXAMPLE_FILE_READ_RE = /references\/examples\/(?!INDEX\.md$)[^/]+\.md$/
 
 const IMAGE_MIME_MAP = new Map<string, string>([
@@ -46,20 +56,26 @@ export type EvalCaseCheck = {
 export type EvalCase = {
   id: string
   title: string
-  category: 'core' | 'edge' | 'boundary' | 'template'
+  category: string
   userRequest: string
   referenceImage?: string
   referenceNote?: string
   expectedAspectRatio?: string
   expectedMode?: 'compile' | 'boundary-strip-and-compile' | 'boundary-clarify-or-decline'
   maxExampleFilesRead?: number
+  isSkillExample?: boolean
+  vetoNotes?: string[]
+  galleryPrompt?: string
+  galleryOutputUrl?: string
   checks: EvalCaseCheck[]
 }
 
 export type EvalSuite = {
   skill: string
   version: number
+  source: 'content/cases'
   description: string
+  validateRules: string[]
   visualDefects: Array<{ id: string; label: string; description: string }>
   cases: EvalCase[]
 }
@@ -189,6 +205,156 @@ function formatTimestamp(date: Date): string {
   )
 }
 
+function slugifyDefectId(label: string): string {
+  return label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+function extractFrontmatter(markdown: string): Record<string, unknown> | null {
+  const match = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/)
+  if (!match) return null
+  const parsed = parseYaml(match[1])
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+  return parsed as Record<string, unknown>
+}
+
+export function extractRenderAuditDefects(
+  skillMarkdown: string,
+): Array<{ id: string; label: string; description: string }> {
+  const sectionMatch = skillMarkdown.match(
+    /^###\s+Render Audit\b[^\n]*\r?\n([\s\S]*?)(?=\r?\n#{2,3}\s+|(?![\s\S]))/m,
+  )
+  if (!sectionMatch) return []
+  const defects: Array<{ id: string; label: string; description: string }> = []
+  for (const rawLine of sectionMatch[1].split(/\r?\n/)) {
+    const line = rawLine.trim()
+    const itemMatch = line.match(/^-\s+\[\s*\]\s+\*\*([^*]+?)\*\*\s*(.+)$/)
+    if (!itemMatch) continue
+    const label = itemMatch[1].replace(/:\s*$/, '').trim()
+    const description = itemMatch[2].trim()
+    const id = slugifyDefectId(label)
+    if (id && label && description) {
+      defects.push({ id, label, description })
+    }
+  }
+  return defects
+}
+
+function buildSuiteFromContent(skill: string): EvalSuite {
+  const skillFile = path.join(SKILLS_DIR, skill, 'SKILL.md')
+  if (!existsSync(skillFile)) {
+    throw new Error(`SKILL.md not found for "${skill}"`)
+  }
+  const skillRaw = readFileSync(skillFile, 'utf8')
+  const visualDefects = extractRenderAuditDefects(skillRaw)
+  if (visualDefects.length === 0) {
+    throw new Error(
+      `No parseable checklist items found under "### Render Audit" in skills/${skill}/SKILL.md`,
+    )
+  }
+  const validateRules = parseDeclaredValidateRules(skillRaw)
+  const exampleGroups = parseDeclaredExampleGroups(skillRaw)
+
+  if (!existsSync(CONTENT_CASES_DIR)) {
+    throw new Error('content/cases/ directory not found')
+  }
+
+  const rawCases: Array<{ sortOrder: number; slug: string; evalCase: EvalCase }> = []
+  const files = readdirSync(CONTENT_CASES_DIR)
+    .filter((f) => f.endsWith('.md'))
+    .sort()
+
+  for (const file of files) {
+    const raw = readFileSync(path.join(CONTENT_CASES_DIR, file), 'utf8')
+    const data = extractFrontmatter(raw)
+    if (!data || String(data.skill ?? '') !== skill) continue
+
+    const slug = file.replace(/\.md$/, '')
+    const title = String(data.title ?? slug).trim()
+    const summary = String(data.summary ?? '').trim()
+    const shotType = String(data.shotType ?? 'core').trim()
+    const aspectRatio = String(data.aspectRatio ?? '').trim()
+    const mediaObj =
+      data.media && typeof data.media === 'object' && !Array.isArray(data.media)
+        ? (data.media as Record<string, unknown>)
+        : {}
+    const refKey =
+      typeof mediaObj.referenceKey === 'string' && mediaObj.referenceKey.trim()
+        ? mediaObj.referenceKey.trim()
+        : undefined
+    const outputKey =
+      mediaObj.status === 'ready' &&
+      typeof mediaObj.outputKey === 'string' &&
+      mediaObj.outputKey.trim()
+        ? mediaObj.outputKey.trim()
+        : undefined
+    const seObj =
+      data.skillExample &&
+      typeof data.skillExample === 'object' &&
+      !Array.isArray(data.skillExample)
+        ? (data.skillExample as Record<string, unknown>)
+        : null
+    const sortOrder =
+      seObj && typeof seObj.order === 'number' && Number.isInteger(seObj.order)
+        ? seObj.order
+        : Number.MAX_SAFE_INTEGER
+
+    const synthesizedRequest = refKey
+      ? `Extract only the transferable visual style DNA from the reference image and apply it to: ${summary} (${aspectRatio}, zero subject bleed).`
+      : `Create a ${aspectRatio} ${shotType.replaceAll('-', ' ')} image for "${title}": ${summary}`
+
+    const userRequest =
+      typeof data.evalRequest === 'string' && data.evalRequest.trim()
+        ? data.evalRequest.trim()
+        : synthesizedRequest
+
+    const vetoNotes = Array.isArray(data.vetoNotes)
+      ? data.vetoNotes.filter((item): item is string => typeof item === 'string')
+      : []
+
+    const checks = Array.isArray(data.evalChecks) ? (data.evalChecks as EvalCaseCheck[]) : []
+
+    rawCases.push({
+      sortOrder,
+      slug,
+      evalCase: {
+        id: slug,
+        title,
+        category: shotType || 'core',
+        userRequest,
+        referenceImage: refKey ? `${R2.publicBaseUrl}/${refKey}` : undefined,
+        referenceNote: refKey && typeof mediaObj.alt === 'string' ? mediaObj.alt.trim() : undefined,
+        expectedAspectRatio: aspectRatio || undefined,
+        expectedMode: 'compile',
+        maxExampleFilesRead: exampleGroups.length >= 2 ? 1 : undefined,
+        isSkillExample: Boolean(seObj),
+        vetoNotes,
+        galleryPrompt: typeof data.prompt === 'string' ? data.prompt.trim() : undefined,
+        galleryOutputUrl: outputKey ? `${R2.publicBaseUrl}/${outputKey}` : undefined,
+        checks,
+      },
+    })
+  }
+
+  if (rawCases.length === 0) {
+    throw new Error(`No gallery cases found under content/cases/ for skill "${skill}"`)
+  }
+
+  rawCases.sort((a, b) => a.sortOrder - b.sortOrder || a.slug.localeCompare(b.slug))
+
+  return {
+    skill,
+    version: 1,
+    source: 'content/cases',
+    description: `Derived directly from content/cases/*.md and skills/${skill}/SKILL.md Render Audit.`,
+    validateRules,
+    visualDefects,
+    cases: rawCases.map((entry) => entry.evalCase),
+  }
+}
+
 function readJson<T>(filePath: string): T {
   return JSON.parse(readFileSync(filePath, 'utf8')) as T
 }
@@ -316,16 +482,20 @@ function readSideInputs(sideDir: string): {
   }
 }
 
-function gradeSide(evalCase: EvalCase, sideDir: string): GradedSide {
+function gradeSide(evalCase: EvalCase, sideDir: string, validateRules: string[] = []): GradedSide {
   const input = readSideInputs(sideDir)
   const mode = evalCase.expectedMode ?? 'compile'
   const checks: ReviewCheck[] = []
 
   if (input.status === 'missing') {
+    const hasNoTextRule = validateRules.includes('no-visible-text')
     const totalExpected =
       mode === 'boundary-clarify-or-decline'
         ? evalCase.checks.length
-        : 4 + (evalCase.expectedAspectRatio ? 1 : 0) + evalCase.checks.length
+        : 4 +
+          (evalCase.expectedAspectRatio ? 1 : 0) +
+          (hasNoTextRule ? 1 : 0) +
+          evalCase.checks.length
     return {
       status: 'missing',
       prompt: '',
@@ -424,6 +594,17 @@ function gradeSide(evalCase: EvalCase, sideDir: string): GradedSide {
         detail: `Read ${exampleFilesRead} example file(s)`,
       })
     }
+
+    if (validateRules.includes('no-visible-text')) {
+      const stripped = prompt.replace(NEGATED_TEXT_CLAUSES_RE, '')
+      const textHit = stripped.match(FORBIDDEN_VISIBLE_TEXT_RE)
+      checks.push({
+        id: 'no-visible-text',
+        label: 'No unnegated visible text/calligraphy requests',
+        passed: !textHit,
+        detail: textHit ? `Matched "${textHit[0]}"` : undefined,
+      })
+    }
   }
 
   for (const check of evalCase.checks) {
@@ -492,8 +673,8 @@ function runGrade(runDir: string): PromptGradeReport {
   const cases: GradedCase[] = suite.cases.map((evalCase) => {
     const baseDir = path.join(runDir, 'cases', evalCase.id, 'baseline')
     const candDir = path.join(runDir, 'cases', evalCase.id, 'candidate')
-    const baseline = gradeSide(evalCase, baseDir)
-    const candidate = gradeSide(evalCase, candDir)
+    const baseline = gradeSide(evalCase, baseDir, suite.validateRules ?? [])
+    const candidate = gradeSide(evalCase, candDir, suite.validateRules ?? [])
 
     baselinePassed += baseline.passedCount
     baselineTotal += baseline.totalChecks
@@ -602,16 +783,16 @@ function buildRunbookMarkdown(manifest: RunManifest, suite: EvalSuite): string {
   const lines: string[] = [
     `# Eval Runbook — \`${manifest.skill}\` (\`${manifest.runId}\`)`,
     '',
-    `- **Baseline Ref:** \`${manifest.baselineRef}\` -> \`snapshots/baseline/\``,
+    `- **Baseline Ref:** \`${manifest.baselineRef}\`${manifest.baselineRef === 'gallery' ? ' (pre-populated from `content/cases/*.md` prompts)' : ' -> `snapshots/baseline/`'}`,
     `- **Candidate Snapshot:** working tree \`skills/${manifest.skill}/\` -> \`snapshots/candidate/\``,
-    `- **Suite:** \`${manifest.suitePath}\` (v${suite.version}, ${suite.cases.length} cases)`,
+    `- **Frozen Suite:** \`${manifest.suitePath}\` (derived from \`${suite.source}\`, v${suite.version}, ${suite.cases.length} cases)`,
     '',
     '## Expected Output Files per Side',
     '',
     "Save each side's outputs inside `cases/<case-id>/baseline/` and `cases/<case-id>/candidate/`:",
     '',
     '- `output.md` (required) — full assistant response containing the compiled prompt.',
-    '- `prompt.txt` (optional) — exact prompt string override for grading.',
+    '- `prompt.txt` (optional) — exact prompt string override for grading (pre-populated for `baseline` when `--baseline gallery`).',
     '- `meta.json` (optional) — `{ "filesRead": ["..."], "totalTokens": 1234, "durationMs": 5678 }`.',
     '- `image.png` / `image.webp` / `image.jpg` (optional) — single-model rendered image, **or** `render-<model>.{png,webp,jpg}` for multi-model comparison.',
     '',
@@ -625,17 +806,33 @@ function buildRunbookMarkdown(manifest: RunManifest, suite: EvalSuite): string {
       '',
       `- **User Request:** ${c.userRequest}`,
     )
+    if (c.isSkillExample) {
+      lines.push(
+        `- **Leave-One-Out Anti-Leakage Note:** This case is also a bundled \`skillExample\`. Exclude its own entry when consulting \`references/examples/\` during generation so the model does not copy-paste it verbatim.`,
+      )
+    }
     if (c.referenceImage) {
       lines.push(`- **Reference Image:** ${c.referenceImage}`)
     }
     if (c.referenceNote) {
       lines.push(`- **Reference Note:** ${c.referenceNote}`)
     }
+    if (c.galleryOutputUrl && manifest.baselineRef === 'gallery') {
+      lines.push(
+        `- **Current Gallery Output (optional \`baseline/image.webp\`):** ${c.galleryOutputUrl}`,
+      )
+    }
     if (c.expectedAspectRatio) {
       lines.push(`- **Target Aspect Ratio:** \`${c.expectedAspectRatio}\``)
     }
     if (c.expectedMode) {
       lines.push(`- **Expected Mode:** \`${c.expectedMode}\``)
+    }
+    if (c.vetoNotes && c.vetoNotes.length > 0) {
+      lines.push('- **Veto Notes:**')
+      for (const note of c.vetoNotes) {
+        lines.push(`  - ${note}`)
+      }
     }
     lines.push('')
   }
@@ -658,18 +855,14 @@ function cmdInit(flags: Map<string, string | true>): void {
   const skill = flags.get('skill')
   if (typeof skill !== 'string' || !skill.trim()) {
     throw new Error(
-      'Usage: pnpm eval:init --skill <slug> [--baseline <git-ref|none>] [--run <id>] [--seed <int>]',
+      'Usage: pnpm eval:init --skill <slug> [--baseline <git-ref|gallery|none>] [--run <id>] [--seed <int>]',
     )
   }
   const skillDir = path.join(SKILLS_DIR, skill)
   if (!existsSync(skillDir)) {
     throw new Error(`Skill directory not found: skills/${skill}`)
   }
-  const suitePath = path.join(EVAL_SUITES_DIR, `${skill}.json`)
-  if (!existsSync(suitePath)) {
-    throw new Error(`Benchmark suite not found: evals/suites/${skill}.json`)
-  }
-  const suite = readJson<EvalSuite>(suitePath)
+  const suite = buildSuiteFromContent(skill)
 
   const baselineArg = flags.get('baseline')
   const baselineRef =
@@ -697,8 +890,8 @@ function cmdInit(flags: Map<string, string | true>): void {
   mkdirSync(baseSnapDir, { recursive: true })
   mkdirSync(candSnapDir, { recursive: true })
 
-  // Snapshot baseline from git (or leave empty for --baseline none)
-  if (baselineRef !== 'none') {
+  // Snapshot baseline from git (or leave empty for --baseline none / --baseline gallery)
+  if (baselineRef !== 'none' && baselineRef !== 'gallery') {
     const prefix = `skills/${skill}`
     let rawFiles = ''
     try {
@@ -712,13 +905,13 @@ function cmdInit(flags: Map<string, string | true>): void {
       )
     } catch {
       throw new Error(
-        `Failed to inspect git ref "${baselineRef}" for ${prefix}. Use --baseline none for a skill not yet in git.`,
+        `Failed to inspect git ref "${baselineRef}" for ${prefix}. Use --baseline gallery or --baseline none for a skill not yet in git.`,
       )
     }
     const files = rawFiles.split('\0').filter((f) => f.length > 0)
     if (files.length === 0) {
       throw new Error(
-        `Git ref "${baselineRef}" has no files under ${prefix}. Use --baseline none to run without an old skill snapshot.`,
+        `Git ref "${baselineRef}" has no files under ${prefix}. Use --baseline gallery or --baseline none to run without an old skill snapshot.`,
       )
     }
     for (const repoPath of files) {
@@ -735,12 +928,20 @@ function cmdInit(flags: Map<string, string | true>): void {
   // Snapshot candidate from current working tree
   cpSync(skillDir, candSnapDir, { recursive: true })
 
+  // Freeze derived suite snapshot inside runDir for reproducibility
+  const frozenSuitePath = path.join(runDir, 'suite.json')
+  writeFileSync(frozenSuitePath, JSON.stringify(suite, null, 2) + '\n')
+
   // Scaffold case directories and generate randomized blind key
   const rng = seed !== null ? mulberry32(seed) : null
   const blindKey: Record<string, { A: SideIdentity; B: SideIdentity }> = {}
   for (const evalCase of suite.cases) {
-    mkdirSync(path.join(runDir, 'cases', evalCase.id, 'baseline'), { recursive: true })
+    const baseCaseDir = path.join(runDir, 'cases', evalCase.id, 'baseline')
+    mkdirSync(baseCaseDir, { recursive: true })
     mkdirSync(path.join(runDir, 'cases', evalCase.id, 'candidate'), { recursive: true })
+    if (baselineRef === 'gallery' && evalCase.galleryPrompt) {
+      writeFileSync(path.join(baseCaseDir, 'prompt.txt'), evalCase.galleryPrompt + '\n')
+    }
     const flip = rng ? rng() < 0.5 : randomInt(0, 2) === 0
     blindKey[evalCase.id] = flip
       ? { A: 'baseline', B: 'candidate' }
@@ -754,7 +955,7 @@ function cmdInit(flags: Map<string, string | true>): void {
     baselineRef,
     createdAt: new Date().toISOString(),
     seed,
-    suitePath: path.relative(ROOT_DIR, suitePath).replaceAll(path.sep, '/'),
+    suitePath: path.relative(ROOT_DIR, frozenSuitePath).replaceAll(path.sep, '/'),
   }
 
   writeFileSync(path.join(runDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
@@ -763,9 +964,13 @@ function cmdInit(flags: Map<string, string | true>): void {
 
   console.log(`[eval:init] Created eval run: ${path.relative(ROOT_DIR, runDir)}`)
   console.log(`  Skill:      ${skill}`)
-  console.log(`  Baseline:   ${baselineRef} -> snapshots/baseline/`)
+  console.log(
+    `  Baseline:   ${baselineRef}${baselineRef === 'gallery' ? ' -> pre-populated baseline/prompt.txt from content/cases/' : ' -> snapshots/baseline/'}`,
+  )
   console.log(`  Candidate:  working tree -> snapshots/candidate/`)
-  console.log(`  Cases:      ${suite.cases.length} scaffolded`)
+  console.log(
+    `  Suite:      frozen from content/cases/ -> suite.json (${suite.cases.length} cases)`,
+  )
   console.log(`  Runbook:    ${path.relative(ROOT_DIR, path.join(runDir, 'RUNBOOK.md'))}`)
 }
 
@@ -899,7 +1104,7 @@ function printUsage(): void {
       'Usage: node scripts/eval-skills.ts <command> [options]',
       '',
       'Commands:',
-      '  init   --skill <slug> [--baseline <git-ref|none>] [--run <id>] [--seed <int>]',
+      '  init   --skill <slug> [--baseline <git-ref|gallery|none>] [--run <id>] [--seed <int>]',
       '  grade  --run <id> | --latest',
       '  review --run <id> | --latest',
       '  report --run <id> | --latest [--verdict <path>]',

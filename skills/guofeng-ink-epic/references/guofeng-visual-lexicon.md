@@ -8,12 +8,15 @@ Use this reference to draw concrete physical nouns and verified brushwork descri
 - **Paint Body:** thick directional impasto oil strokes, gritty dry-brush stone and cloud striations, opaque gouache-like dust layers, raw canvas-like pigment buildup, matte weathered surfaces with selective dark-bronze specular highlights
 - **Anti-Drift Contrast:** hand-painted dramatic illustration, visibly brushed rather than smooth airbrushed gradients, zero flat anime cel-shading, zero glossy plastic 3D CG sheen
 
-## 2. Period Chinese Historical & Wuxia Wardrobe
+## 2. Period Chinese Historical & Wuxia Wardrobe (Dynasty-Adaptive)
 
-- **Armor:** iron lamellar plates laced with knotted cords (default crimson), darkened lacquered leather brigandine, weathered bronze pauldrons with subtle cloud-scroll or taotie relief, broad leather belt plates, bound forearm bracers, riveted scale skirting
-- **Cloth & Motion Accents:** layered dark indigo or charcoal cross-collar under-tunics, raw off-white inner collar edge, battle-worn hemp sashes, long fluttering silk ribbons, windswept cloak tails with frayed ink-brushed hems
-- **Hair & Headgear:** swept-back ink-black hair with loose wind-whipped strands across the forehead, topknot secured by a plain dark bronze or carved wooden hairpin, leather brow band, woven bamboo hat (`douli`), dark iron helmet crest
-- **Props & Weapons:** recurve composite bow with lacquered limbs, wooden quiver with feathered arrow fletching, iron-tipped spears catching sunset glints, straight double-edged `jian` or heavy single-edged war `dao`, carved wooden sand-table frame with miniature silk pennants
+Adapt garments, armor, and architectural backdrops to the requested Chinese dynasty rather than locking every subject to one era. When strict tailoring or building canon is required, compose with the matching era skill (e.g., `song-dynasty` or `ming-dynasty`):
+
+- **Qin–Han & Tang Armor:** iron lamellar plates laced with knotted cords (default crimson), darkened lacquered leather brigandine, weathered bronze pauldrons with subtle cloud-scroll or taotie relief, broad leather belt plates, bound forearm bracers, riveted scale skirting
+- **Song & Ming Historical Attire:** Song restrained _beizi_/_lanshan_ robes, stiff-winged _futou_ caps, heavy infantry lamellar, and gently-pitched gray earthenware _Yingzao Fashi_ eaves; Ming pleated _yisan_ and _feiyufu_ brocade coats, leather-and-jade hoop belts, winged black gauze _wushamao_ over _wangjin_ hairnets, brass-fitted _xiuchundao_ sabers, weathered cinnabar palace walls, and glazed double eaves
+- **Cloth & Motion Accents (All Eras):** layered dark indigo or charcoal cross-collar under-tunics, raw off-white inner collar edge, battle-worn hemp sashes, long fluttering silk ribbons, windswept cloak tails with frayed ink-brushed hems
+- **Hair & Headgear:** swept-back ink-black hair with loose wind-whipped strands across the forehead, topknot secured by a plain dark bronze or carved wooden hairpin, leather brow band, woven bamboo hat (`douli`), dark iron helmet crest, or era-accurate official cap
+- **Props & Weapons:** recurve composite bow with lacquered limbs, wooden quiver with feathered arrow fletching, iron-tipped spears catching sunset glints, straight double-edged `jian`, heavy single-edged war `dao`, or curved Ming `xiuchundao`, carved wooden sand-table frame with miniature silk pennants
 
 ## 3. Color & Atmospheric Mood Pairings
 

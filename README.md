@@ -15,16 +15,20 @@ Install the entire pack or a single standalone skill:
 npx skills add litingyes/image-skills
 
 # Install a specific skill
+npx skills add litingyes/image-skills --skill song-dynasty
+npx skills add litingyes/image-skills --skill ming-dynasty
 npx skills add litingyes/image-skills --skill guofeng-ink-epic
 npx skills add litingyes/image-skills --skill image-reverse
 ```
 
 ## Skills
 
-| Skill                                                    | Focus                                                                     | Output Guarantee                                                                                                                                  |
-| -------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`guofeng-ink-epic`](./skills/guofeng-ink-epic/SKILL.md) | `21:9` Chinese historical and wuxia ink-line painterly epic illustrations | Bold hand-inked contours + impasto oil shading, 80%+ dark base with <= 20% single focal accent (default crimson), full-bleed with zero text/seals |
-| [`image-reverse`](./skills/image-reverse/SKILL.md)       | Pure `style-only` visual DNA extraction from reference images             | Transfers medium physics, linework, grain, lighting, and palette ratios onto new subjects or `[INSERT SUBJECT]` templates with zero subject bleed |
+| Skill                                                    | Axis         | Focus                                                                              | Output Guarantee                                                                                                                                     |
+| -------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`song-dynasty`](./skills/song-dynasty/SKILL.md)         | Era Canon    | Northern & Southern Song costume tailoring and _Yingzao Fashi_ architecture        | Default `9:16` 35mm natural-light analog film with `85/15` celadon/ink restraint; composes cleanly with style skills via `style_override`            |
+| [`ming-dynasty`](./skills/ming-dynasty/SKILL.md)         | Era Canon    | Ming _zhuanghua_ brocade tailoring plus palace, mansion & Jiangnan architecture    | Default `9:16` 35mm natural-light analog film with `75/25` deep-to-gleam sculpted light & anti-Qing guards; composes cleanly via `style_override`    |
+| [`guofeng-ink-epic`](./skills/guofeng-ink-epic/SKILL.md) | Render Style | Dynasty-agnostic `21:9` Chinese historical & wuxia ink-line painterly epic artwork | Bold hand-inked contours + impasto oil shading, `80/20` dark-to-accent restraint (default crimson), full-bleed with zero text/seals; pairs with eras |
+| [`image-reverse`](./skills/image-reverse/SKILL.md)       | Render Style | Pure `style-only` visual DNA extraction from reference images                      | Transfers medium physics, linework, grain, lighting, and palette ratios onto new subjects or `[INSERT SUBJECT]` templates with zero subject bleed    |
 
 Every `SKILL.md` follows a crisp 4-section contract: **Scope & Boundaries**, **Input Contract**, **Prompt Compiler**, and **Veto Checklist**.
 
@@ -32,6 +36,12 @@ Every `SKILL.md` follows a crisp 4-section contract: **Scope & Boundaries**, **I
 
 Once installed, invoke a skill directly with your request:
 
+- **Song dynasty natural-light film (`song-dynasty`):**
+  > Create a 9:16 portrait of a Song dynasty woman in a moon-white silk beizi and pleated baidiequn standing beneath rain-washed Yingzao Fashi gray timber eaves overlooking misty bamboo.
+- **Ming dynasty natural-light film (`ming-dynasty`):**
+  > Create a 9:16 portrait of a Ming imperial guard in an obsidian-and-crimson feiyufu brocade yisan robe and winged wushamao cap standing beside snow-dusted cinnabar palace walls.
+- **Cross-axis composed (`ming-dynasty` + `guofeng-ink-epic`):**
+  > Compose `ming-dynasty` architectural and costume canon with `guofeng-ink-epic`: a 21:9 ink-line impasto keyframe of a lone Ming guard bracing on glazed double-eave palace roofs above weathered cinnabar walls in a vermilion dusk storm.
 - **Guofeng ink-line keyframe (`guofeng-ink-epic`):**
   > Create a 21:9 ink-line painterly illustration of a lone Tang-dynasty archer holding a narrow frontier canyon at dusk, wind sweeping a crimson scarf against obsidian cliffs.
 - **Style-only transfer (`image-reverse`):**

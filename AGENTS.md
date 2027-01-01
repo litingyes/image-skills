@@ -16,11 +16,12 @@ image-skills/
 ├── AGENTS.md                      # Maintainer & coding-agent guide
 ├── skills/                        # 100% self-contained standalone skill packages
 │   ├── guofeng-ink-epic/
-│   └── image-reverse/
+│   ├── image-reverse/
+│   ├── ming-dynasty/
+│   └── song-dynasty/
 ├── content/cases/                 # Single data source for gallery showcase & curated examples
 ├── evals/
-│   ├── suites/                    # Versioned unseen Before-vs-After benchmark suites
-│   └── runs/                      # Local gitignored A/B snapshots, outputs, images & HTML reviews
+│   └── runs/                      # Local gitignored A/B snapshots (frozen suite.json from content/cases/), images & HTML reviews
 ├── scripts/                       # sync-skills, validate-skills, eval-skills, eval-review-html, r2, upload-asset, prune-assets
 ├── web/                           # Astro 7 + Tailwind v4 + Preact gallery (Cloudflare Workers)
 ├── vite.config.ts                 # Vite+ fmt (Oxfmt), lint (Oxlint), and staged git hooks
@@ -52,17 +53,21 @@ Key checks enforced by `scripts/validate-skills.ts` (`pnpm run skills:validate`)
 - **Prompt hygiene:** Banned slop tokens (e.g., `masterpiece`, `best quality`, `8k`, `4k`, `hyperrealistic`, `unreal engine`, `octane render`) are rejected across case prompts and generated examples.
 - **Declarative validate rules:** Unknown rules in `<!-- image-skills:validate ... -->` fail validation. Skills declaring `no-visible-text` reject case prompts requesting visible text, calligraphy, titles, captions, subtitles, or watermarks (negated clauses such as "zero text or calligraphy" are allowed).
 - **Curated example packs:** Each skill declaring example groups requires at least 1 `skillExample` case per declared group (no artificial minimum total quota) with unique positive integer `order`, valid `group` and `useWhen`. Multi-group skills (`>= 2`) require `INDEX.md` with resolved heading anchors; single-group skills must omit `INDEX.md`.
-- **Eval benchmark suites:** Every skill requires a matching `evals/suites/<slug>.json` (no orphaned suites) with valid `visualDefects`, unique kebab-case `cases`, supported `category`/`expectedMode`/`check.type` values, and compilable regex checks.
+- **Eval readiness (single source of truth):** Evals derive directly from `content/cases/*.md` and each skill's `### Render Audit` checklist in `SKILL.md` (legacy `evals/suites/` is rejected). Every skill requires `>= 1` gallery case in `content/cases/` and `>= 1` parseable `### Render Audit` checklist item with a unique kebab-case ID.
 
 ## Before-vs-After Evaluation (`evals/`)
 
-Static validation (`pnpm run skills:validate`) only guards structure and banned rules. To measure whether a skill edit actually **improves** quality, run the two-layer A/B loop against unseen benchmarks in `evals/suites/<slug>.json`:
+Static validation (`pnpm run skills:validate`) only guards structure and banned rules. To measure whether a skill edit actually **improves** quality, run the two-layer A/B loop driven directly by the single-source gallery cases in `content/cases/*.md` and each `SKILL.md`'s `### Render Audit` defect chips (no duplicate test dataset). On `eval:init`, the derived suite is frozen into `evals/runs/<run-id>/suite.json` for reproducibility:
 
-- **Layer 2 (Prompt-Level A/B):** deterministic prompt checks (substantive prompt, zero slop, clean-frame closure, anti-drift guard, aspect-ratio override, progressive example budget, unnegated bleed/text checks) scored via `pnpm eval:grade`.
-- **Layer 3 (End-to-End Visual & Prompt Blind A/B):** randomized `Option A` vs `Option B` review workbench (`blind-review.html`, single standalone HTML file with embedded base64 images, flicker lightbox, veto defect chips, and separate reveal map) exported as `verdict.json` and summarized via `pnpm eval:report`.
+- **Layer 2 (Prompt-Level A/B):** deterministic universal checks (substantive prompt, zero slop, clean-frame closure, anti-drift guard, aspect-ratio match, progressive example budget, plus automatic `no-visible-text` check when declared) scored via `pnpm eval:grade`.
+- **Layer 3 (End-to-End Visual & Prompt Blind A/B):** randomized `Option A` vs `Option B` review workbench (`blind-review.html`, single standalone HTML file with embedded base64 images, flicker lightbox, `Render Audit` veto defect chips, and separate reveal map) exported as `verdict.json` and summarized via `pnpm eval:report`.
+- **Leave-One-Out note:** When evaluating a case that is also marked as `skillExample`, exclude that case's own entry when reading `references/examples/` during generation so the model cannot copy-paste it verbatim.
 
 ```bash
-# 1. Snapshot baseline (git ref or "none") + candidate (working tree) and scaffold blind run
+# 1a. Compare candidate directly against the current gallery showcase prompts (pre-populates baseline/prompt.txt)
+pnpm eval:init --skill song-dynasty --baseline gallery
+
+# 1b. Or snapshot baseline from a git ref (or "none") + candidate (working tree)
 pnpm eval:init --skill guofeng-ink-epic --baseline HEAD
 
 # 2. Populate cases/<case-id>/{baseline,candidate}/output.md (+ optional meta.json, image.png or render-<model>.png)
