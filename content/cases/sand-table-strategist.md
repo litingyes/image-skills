@@ -6,7 +6,7 @@ shotType: foreshortened-wide
 aspectRatio: '16:9'
 skillExample:
   group: tactics-and-duels
-  order: 4
+  order: 3
   useWhen: Low wide-angle foreshortened foreground hand spilling sunlit sand over a war-tent map
 tags:
   - tactical-foreshortened

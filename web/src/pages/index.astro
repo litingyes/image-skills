@@ -13,34 +13,29 @@ const focalByShot: Record<string, string> = {
   'character-portrait': 'center 18%',
   'foreshortened-wide': 'center 24%',
   'sweeping-vista': 'center 42%',
-  'full-replica': 'center 32%',
   'style-extraction': 'center 48%',
-  'composition-transfer': 'center 36%',
-  'diff-revision': 'center 32%',
 }
 
 const showcaseOrder = [
   'ink-epic-style-transfer',
   'frontier-canyon-archer',
   'woodblock-ukiyo-espresso-bar',
-  'scarlet-plume-heroine',
-  'foreshortened-hand-cyber-mechanic',
-  'bamboo-bridge-duel',
   'crimson-vanguard-closeup',
-  'matte-oil-texture-rescue',
+  'gouache-storybook-orbital-greenhouse',
+  'bamboo-bridge-duel',
+  'sand-table-strategist',
+  'blind-blade-monsoon-inn',
 ]
 
-function rankCase(id: string, hasComparison: boolean): number {
+function rankCase(id: string): number {
   const idx = showcaseOrder.indexOf(id)
-  if (idx !== -1) return idx
-  return hasComparison ? 100 : 200
+  return idx !== -1 ? idx : 100
 }
 
 const galleryItems: GalleryCaseItem[] = allCases
   .slice()
   .sort((a, b) => {
-    const rankDiff =
-      rankCase(a.id, Boolean(a.data.comparison)) - rankCase(b.id, Boolean(b.data.comparison))
+    const rankDiff = rankCase(a.id) - rankCase(b.id)
     return rankDiff !== 0 ? rankDiff : a.id.localeCompare(b.id)
   })
   .map((entry) => ({
@@ -56,12 +51,8 @@ const galleryItems: GalleryCaseItem[] = allCases
     outputUrl: resolveMediaUrl(entry.data.media.outputKey),
     thumbUrl: resolveMediaUrl(deriveThumbKey(entry.data.media.outputKey)),
     avifUrl: resolveMediaUrl(deriveAvifKey(entry.data.media.outputKey)),
-    hasComparison: Boolean(entry.data.comparison),
-    comparisonBadge: entry.data.comparison
-      ? 'Diff Loop'
-      : entry.data.media.referenceKey
-        ? 'Compare'
-        : null,
+    hasComparison: Boolean(entry.data.media.referenceKey),
+    comparisonBadge: entry.data.media.referenceKey ? 'Style Compare' : null,
     paletteGradient: buildPaletteGradient(entry.data.media.palettePreview),
     palettePreview: entry.data.media.palettePreview ?? ['#171715', '#2a2a27', '#5d5d57', '#9c9c94'],
   }))

@@ -4,46 +4,7 @@
 
 Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighting logic, and constraint hygiene — never copy recurring props verbatim into unrelated scenes.
 
-## 04. Ink-Epic Style Transfer & Reverse Replica
-
-- **Mode:** `style-only` (`style-extraction`)
-- **Aspect:** `16:9`
-- **Tags:** `style-only`, `full-replica`, `diff-revision`, `color-restraint`, `ink-line`, `rim-light`
-- **Use when:** Transferring ink-and-impasto visual DNA onto a modern twilight harbor cyclist with zero historical subject bleed, plus diff-revision verification
-
-### Compiled Prompt
-
-> Wide-angle 16:9 full-bleed illustration shot along a rain-slicked riveted-steel truss overpass at twilight, the camera placed low on the wet deck looking diagonally rightward along a dark weathered iron guardrail toward a misty industrial harbor. A heavy, solid dark steel overhead girder beam anchors the extreme upper-left corner above riveted diagonal bridge struts receding in perspective toward the center horizon. Positioned slightly left of center in three-quarter rear-side profile, a lone cyclist wearing a dark charcoal baseball cap, matte charcoal-slate hooded rain jacket, compact dark backpack, black riding trousers, dark gloves, and dark shoes pauses astride a black drop-bar road bike with a translucent bottle mounted inside the frame; his right hand grips the curved drop handlebar while his left hand braces forward on the damp rusted top rail, head turned cleanly in right profile gazing out over the bay. From his neck, a long deep crimson-red scarf billows backward to the left, its upper tail fraying near the bridge strut while its broader lower tail drifts diagonally toward the lower-left deck edge, softening into feathered deep-crimson painterly mist over wet puddles rather than shooting harshly off the corner. Below and beyond the overpass in dense drifting coastal mist, container ships rest in dark harbor water flanked by low brick warehouses and three slender, rhythmic gantry crane silhouettes lining the right horizon beneath dense, brooding dark storm clouds. Rendered with bold variable-weight black hand-inked brush contours locking the bridge girders, rivets, bicycle spokes, jacket creases, and guardrail edges, fused with rich, thick directional oil-impasto brushwork across deep moody storm clouds, foggy shoreline, and shimmering dark wet puddles — deeply textured traditional oil-and-ink atmosphere, zero flat cel-shaded anime and zero glossy 3D CG plastic. Over eighty percent deep obsidian, dark espresso-charcoal shadows, weathered rust-iron, and moody slate-teal tones contrasted sharply by the deep blood-crimson scarf and a narrow glowing amber sunset break low along the right-center horizon, casting warm rim highlights across the railing edge, puddles, cyclist cap, and harbor water. Edge-to-edge full-bleed artwork, zero text, zero watermarks, zero borders, zero black letterbox bars.
-
-### Key Breakdown
-
-- Track extraction locked exact composition geometry: heavy left-upper girder frame, diagonal guardrail, rear-side cyclist profile, and misty container harbor.
-- Pure text-only reconstruction (no reference image attached) reproduced the overpass perspective, road bike anatomy, and streaming red scarf arc on the first attempt.
-- One surgical Diff-Revision pass closed the 3 biggest gaps: deeper obsidian storm density, blood-crimson scarf softening into wet puddles, and three slim gantry cranes.
-- Closed with full-bleed edge hygiene and anti-plastic matte oil-and-ink texture guards.
-
-### Veto Notes
-
-- Verify zero historical subject bleed in the harbor scene (no armor, horses, canyon cliffs, or ancient weapons).
-- Confirm the patched replica retains dark espresso-charcoal shadows and matte impasto clouds rather than drifting lighter/cleaner comic gray.
-- Ensure all Preserve-List geometry clauses (cyclist stance, railing perspective, amber horizon break) remain intact across revisions.
-
-### Diff-Revision Snapshot
-
-**Preserve-List (Locked Verbatim):**
-
-1. Low wide-angle riveted-steel truss overpass perspective receding along a weathered guardrail
-2. Lone cyclist in dark cap and matte jacket with right hand on drop bar and left hand bracing the rail
-3. Narrow glowing amber sunset break low along the right-center horizon over misty harbor water
-4. Bold variable-weight black ink contours fused with directional oil-impasto storm clouds
-
-**Surgical Delta Patch:**
-
-- Shadow density & medium grit: deepened slate-gray clouds and wet asphalt back to obsidian/espresso-charcoal with richer oil-impasto brushwork.
-- Scarf color & tapering: shifted bright orange-red streaks shooting off the corner into a deep blood-crimson scarf softening into wet puddle mist.
-- Silhouette framing: anchored a heavy solid overhead girder in the upper-left corner and refined the right horizon to three slim rhythmic gantry cranes.
-
-## 05. Woodblock Espresso Bar
+## 01. Woodblock Espresso Bar
 
 - **Mode:** `style-only` (`style-extraction`)
 - **Aspect:** `16:9`
@@ -67,7 +28,7 @@ Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighti
 - Verify zero Japanese shop signage, kanji banners, corner signatures, or red woodblock stamps.
 - Confirm uniform flat matte ink density instead of smooth photographic depth-of-field blur or glossy glass reflections.
 
-## 06. Orbital Gouache Greenhouse
+## 02. Orbital Gouache Greenhouse
 
 - **Mode:** `style-only` (`style-extraction`)
 - **Aspect:** `16:9`
@@ -90,3 +51,27 @@ Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighti
 - Verify zero neon blue/purple sci-fi rims or glossy metallic glass reflections crept in over the matte gouache finish.
 - Check that no rural cottage gables, stone fences, or golden birch leaves leaked into the orbital planting beds.
 - Confirm crisp borderless edge-to-edge cold-press painting with zero signatures or outer paper frame.
+
+## 03. Ink-Epic Harbor Cyclist
+
+- **Mode:** `style-only` (`style-extraction`)
+- **Aspect:** `16:9`
+- **Tags:** `style-only`, `ink-line`, `impasto`, `color-restraint`, `urban`
+- **Use when:** Transferring bold hand-inked contours, thick oil-impasto brushwork, and 80/20 dark-to-crimson lighting onto a contemporary urban scene with zero historical subject bleed
+
+### Compiled Prompt
+
+> Wide-angle 16:9 full-bleed illustration shot along a rain-slicked riveted-steel truss overpass at twilight, the camera placed low on the wet deck looking diagonally rightward along a dark weathered iron guardrail toward a misty industrial harbor. A heavy, solid dark steel overhead girder beam anchors the extreme upper-left corner above riveted diagonal bridge struts receding in perspective toward the center horizon. Positioned slightly left of center in three-quarter rear-side profile, a lone cyclist wearing a dark charcoal baseball cap, matte charcoal-slate hooded rain jacket, compact dark backpack, black riding trousers, dark gloves, and dark shoes pauses astride a black drop-bar road bike with a translucent bottle mounted inside the frame; his right hand grips the curved drop handlebar while his left hand braces forward on the damp rusted top rail, head turned cleanly in right profile gazing out over the bay. From his neck, a long deep crimson-red scarf billows backward to the left, its upper tail fraying near the bridge strut while its broader lower tail drifts diagonally toward the lower-left deck edge, softening into feathered deep-crimson painterly mist over wet puddles rather than shooting harshly off the corner. Below and beyond the overpass in dense drifting coastal mist, container ships rest in dark harbor water flanked by low brick warehouses and three slender, rhythmic gantry crane silhouettes lining the right horizon beneath dense, brooding dark storm clouds. Rendered with bold variable-weight black hand-inked brush contours locking the bridge girders, rivets, bicycle spokes, jacket creases, and guardrail edges, fused with rich, thick directional oil-impasto brushwork across deep moody storm clouds, foggy shoreline, and shimmering dark wet puddles — deeply textured traditional oil-and-ink atmosphere, zero flat cel-shaded anime and zero glossy 3D CG plastic. Over eighty percent deep obsidian, dark espresso-charcoal shadows, weathered rust-iron, and moody slate-teal tones contrasted sharply by the deep blood-crimson scarf and a narrow glowing amber sunset break low along the right-center horizon, casting warm rim highlights across the railing edge, puddles, cyclist cap, and harbor water. Zero ancient armor, zero horses, zero canyon cliffs, zero bows. Edge-to-edge full-bleed artwork, zero text, zero watermarks, zero borders, zero black letterbox bars.
+
+### Key Breakdown
+
+- Severed 100% of historical reference nouns: no armor, horses, canyon cliffs, spears, or bows bleed into the contemporary industrial harbor.
+- Transferred pure visual DNA: bold variable-weight black hand-inked contours, thick directional oil-impasto clouds, and matte surface grain.
+- Preserved the 80/20 palette discipline — obsidian, espresso-charcoal, rust-iron, and slate-teal shadows isolating one deep blood-crimson focal accent and narrow amber horizon glow.
+- Added explicit anti-drift medium guards (zero flat cel-shaded anime, zero glossy 3D CG plastic) and a four-noun subject-bleed fence before clean-frame closure.
+
+### Veto Notes
+
+- Verify zero historical subject bleed in the harbor scene (no armor, horses, canyon cliffs, spears, or bows).
+- Confirm matte oil-impasto clouds and hand-inked structural contours stay crisp rather than drifting into flat gray comic fills or glossy CG sheen.
+- Ensure full-bleed 16:9 edges with zero text, zero watermarks, zero borders, and zero black letterbox bars.

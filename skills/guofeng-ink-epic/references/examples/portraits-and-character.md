@@ -28,31 +28,7 @@ Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighti
 - Confirm the foreground silk ribbon cuts depth without hiding either eye or distorting mouth anatomy.
 - Verify full-bleed 21:9 edges with zero text, zero titles, zero red stamps, and zero black letterbox bars.
 
-## 02. Scarlet Plume Heroine
-
-- **Shot:** `character-portrait`
-- **Aspect:** `3:4`
-- **Tags:** `character-portrait`, `vertical-portrait`, `snow-squall`, `crimson-accent`, `ink-line`
-- **Use when:** Vertical portrait of a female general or wuxia warrior in cold snow using a single crimson plume accent
-
-### Compiled Prompt
-
-> Vertical 3:4 portrait full-bleed epic illustration, low eye-level three-quarter bust shot of a poised, fierce ancient Chinese female vanguard general turning slightly into a blowing snow squall. Sharp resolute dark eyes beneath angular ink-black brows, weathered pale complexion with visible chill-flushed cheek edge, wind-whipped ink-black hair tied cleanly into a high warrior topknot secured with a plain darkened bronze hairpin, loose ink strands slashing across her temple. Darkened lacquered leather and iron lamellar armor laced with knotted crimson cords frames her shoulders beneath a heavy matte charcoal-indigo cloak collar with subtle frayed off-white inner lining. Rising diagonally across the lower foreground close to the lens, the forged steel head of her long spear carries a vivid, motion-swept crimson horsehair plume cutting across the frame without obscuring her face or hands. Swirling slate-gray snow flurries, rough dark overcast mist, and jagged ink-brushed cliff hints recede into the defocused background. Rendered as dark epic Guofeng manhua keyframe art fusing bold, variable-weight black hand-inked brush contours along brows, hair, armor seams, and spear shaft with thick directional painterly oil-impasto shading and rough dry-brush snow streaks — visibly hand-brushed matte texture, never flat cel-shaded anime and never smooth glossy 3D CG plastic. Over eighty percent deep charcoal, slate-gray snow shadow, ink-black iron, and dark indigo tones punctuated sharply by the vivid crimson spear plume and tiny knotted armor lacing. Cold overcast snow skylight from upper left carved by crisp pale-amber edge highlights along her cheek, bronze hairpin, armor rims, and steel spear tip. Edge-to-edge full-bleed painted frame, zero text, zero calligraphy, zero titles, zero watermarks, zero red artist seals, zero borders, zero black letterbox bars.
-
-### Key Breakdown
-
-- Three-quarter vertical 3:4 framing pairs direct eye-line poise with a diagonal steel spear rising across the lower foreground.
-- Cold slate-gray snow squall shadows isolate the vivid crimson horsehair plume and tiny knotted lamellar armor lacing cleanly.
-- Expressive split-bristle ink hair strands and visible cheek brush grain prevent smooth plastic beauty-filter drift.
-- Authentic bronze hairpin, dark indigo cloak collar, and red-laced iron lamellar plates preserve grounded historical identity.
-
-### Veto Notes
-
-- Check that facial skin retains painted grain and natural weathered features rather than glossy airbrushed anime smoothness.
-- Confirm the diagonal spear blade and horsehair plume cut depth cleanly without blocking her jawline or eyes.
-- Verify full-bleed 3:4 portrait edges with zero text, zero seals, zero watermarks, and zero borders.
-
-## 03. Blind Blade Monsoon Inn
+## 02. Blind Blade Monsoon Inn
 
 - **Shot:** `character-portrait`
 - **Aspect:** `16:9`
@@ -61,7 +37,7 @@ Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighti
 
 ### Compiled Prompt
 
-> Cinematic 16:9 widescreen full-bleed illustration, atmospheric medium shot inside a dimly lit ancient Chinese timber roadside inn during a monsoon night storm. Seated in sharp profile left-of-center beneath a wide, rain-beaded black woven bamboo hat (douli) casting deep shadow across his upper eyes, a weathered middle-aged wuxia swordsman wears a damp layered charcoal-indigo cross-collar coat and weathered cloth wrist wraps. His scarred, bony right hand rests calmly over the worn cord-wrapped hilt of a straight double-edged iron jian laid diagonally along a scarred dark oak table beside a rough matte stoneware wine cup and a small flickering bronze oil lamp. One intense warm vermilion-amber flame throws hard directional light across his knuckles, bearded chin line, wet bamboo hat rim, blade guard, and spilled rain droplets on the dark wood grain. In the softly blurred foreground right, the edge of a dark wooden pillar and drifting wet smoke streak anchor depth parallax. Behind him through tall open dark wooden lattice windows, slashing monsoon rain streaks, ink-black bamboo silhouettes, and churning storm-blue night fog rage outside. Rendered as dark epic Guofeng manhua keyframe art fusing bold, variable-weight black hand-inked brush contours along the hat weave, scarred knuckles, straight blade, and timber beams with thick directional oil-impasto shadows and dry-brush rain striations — visibly hand-brushed matte finish, never flat cel-shaded anime and never smooth glossy 3D CG plastic. Over eighty percent wet obsidian, dark espresso timber, stormy pine-blue night mist, and charcoal cloth punctuated sharply by the flickering warm vermilion-amber lamp glow and a faded crimson waist-cord hint. Single coherent oil-lamp key light pitted against cool slate-blue monsoon night spill through the lattice. Edge-to-edge full-bleed painted canvas, zero text, zero calligraphy, zero titles, zero watermarks, zero red artist seals, zero borders, zero black letterbox bars.
+> Cinematic 21:9 widescreen full-bleed illustration, atmospheric medium shot inside a dimly lit ancient Chinese timber roadside inn during a monsoon night storm. Seated in sharp profile left-of-center beneath a wide, rain-beaded black woven bamboo hat (douli) casting deep shadow across his upper eyes, a weathered middle-aged wuxia swordsman wears a damp layered charcoal-indigo cross-collar coat and weathered cloth wrist wraps. His scarred, bony right hand rests calmly over the worn cord-wrapped hilt of a straight double-edged iron jian laid diagonally along a scarred dark oak table beside a rough matte stoneware wine cup and a small flickering bronze oil lamp. One intense warm vermilion-amber flame throws hard directional light across his knuckles, bearded chin line, wet bamboo hat rim, blade guard, and spilled rain droplets on the dark wood grain. In the softly blurred foreground right, the edge of a dark wooden pillar and drifting wet smoke streak anchor depth parallax. Behind him through tall open dark wooden lattice windows, slashing monsoon rain streaks, ink-black bamboo silhouettes, and churning storm-blue night fog rage outside. Rendered as dark epic Guofeng manhua keyframe art fusing bold, variable-weight black hand-inked brush contours along the hat weave, scarred knuckles, straight blade, and timber beams with thick directional oil-impasto shadows and dry-brush rain striations — visibly hand-brushed matte finish, never flat cel-shaded anime and never smooth glossy 3D CG plastic. Over eighty percent wet obsidian, dark espresso timber, stormy pine-blue night mist, and charcoal cloth punctuated sharply by the single flickering warm vermilion-amber lamp glow as the sole focal accent. Single coherent oil-lamp key light pitted against cool slate-blue monsoon night spill through the lattice. Edge-to-edge full-bleed painted canvas, zero text, zero calligraphy, zero titles, zero watermarks, zero red artist seals, zero borders, zero black letterbox bars.
 
 ### Key Breakdown
 
@@ -74,4 +50,4 @@ Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighti
 
 - Check right-hand finger anatomy resting across the sword scabbard and accurate straight Chinese jian guard proportions.
 - Ensure interior timber stays matte espresso-charcoal rather than flooding orange beyond the oil lamp's realistic falloff radius.
-- Verify zero signage, zero lantern characters, zero red seals, and full-bleed 16:9 edges.
+- Verify zero signage, zero lantern characters, zero red seals, and full-bleed 21:9 edges.

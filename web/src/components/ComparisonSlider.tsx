@@ -24,8 +24,8 @@ export default function ComparisonSlider({
   outputUrl,
   outputAlt,
   aspectRatio,
-  referenceLabel = 'Reference',
-  outputLabel = 'Replica',
+  referenceLabel = 'Style Ref',
+  outputLabel = 'Transfer',
 }: Props) {
   const [split, setSplit] = useState(50)
 

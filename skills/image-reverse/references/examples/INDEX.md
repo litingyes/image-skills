@@ -6,22 +6,12 @@ Read **only the single group file** matching the current user request to keep co
 
 ## Groups
 
-- [Full-Replica Extraction (Cross-Medium)](./full-replica.md) — 3 examples
 - [Style-Only Transfer (Zero Subject Bleed)](./style-only.md) — 3 examples
-- [Composition-Only Geometry Lock](./composition-only.md) — 2 examples
-- [Surgical Diff-Revision Loops](./diff-revision.md) — 2 examples
 
-## Quick Lookup (10 Curated Examples)
+## Quick Lookup (3 Curated Examples)
 
 | # | Example | Aspect | Shot / Mode | Use When | File |
 | --- | --- | --- | --- | --- | --- |
-| 01 | Analog Rain Alley Portrait | `16:9` | `full-replica` | Full-replica reverse extraction of candid 35mm night photography with shallow bokeh and dual color-temperature street lighting | [`full-replica.md`](./full-replica.md#01-analog-rain-alley-portrait) |
-| 02 | Ceramic Tea Still Life | `16:9` | `full-replica` | Full-replica extraction of minimalist editorial product or still-life photography with directional window light and intentional negative space | [`full-replica.md`](./full-replica.md#02-ceramic-tea-still-life) |
-| 03 | Brutalist Atrium Sunshaft | `16:9` | `full-replica` | Full-replica extraction of architectural photography requiring exact perspective geometry, raw concrete materials, and hard natural light cuts | [`full-replica.md`](./full-replica.md#03-brutalist-atrium-sunshaft) |
-| 04 | Ink-Epic Style Transfer & Reverse Replica | `16:9` | `style-only` | Transferring ink-and-impasto visual DNA onto a modern twilight harbor cyclist with zero historical subject bleed, plus diff-revision verification | [`style-only.md`](./style-only.md#04-ink-epic-style-transfer-reverse-replica) |
-| 05 | Woodblock Espresso Bar | `16:9` | `style-only` | Style-only transfer of traditional printmaking outlines, flat mineral pigments, and paper fibers onto a contemporary urban scene with zero motif bleed | [`style-only.md`](./style-only.md#05-woodblock-espresso-bar) |
-| 06 | Orbital Gouache Greenhouse | `16:9` | `style-only` | Style-only transfer of borderless opaque matte gouache illustration brushwork and nostalgic earth palettes onto a sci-fi subject | [`style-only.md`](./style-only.md#06-orbital-gouache-greenhouse) |
-| 07 | Foreshortened Cyber Mechanic | `16:9` | `composition-only` | Composition-only geometry transfer locking extreme wide-angle hand foreshortening across completely different subjects, eras, and mediums | [`composition-only.md`](./composition-only.md#07-foreshortened-cyber-mechanic) |
-| 08 | Botanical Conservatory Library | `16:9` | `composition-only` | Composition-only lock preserving strict one-point central corridor symmetry, archway framing, and a centered vanishing-point silhouette | [`composition-only.md`](./composition-only.md#08-botanical-conservatory-library) |
-| 09 | Matte Oil Texture Rescue | `16:9` | `diff-revision` | Repairing glossy 3D CG plastic sheen, neon color flooding, and sterile digital clouds without rewriting a winning pose or framing | [`diff-revision.md`](./diff-revision.md#09-matte-oil-texture-rescue) |
-| 10 | Macro Lighting & Proportion Fix | `16:9` | `diff-revision` | Rescuing tilted wide-angle product photography, flat overhead studio lighting, and distracting background clutter with minimal surgical edits | [`diff-revision.md`](./diff-revision.md#10-macro-lighting-proportion-fix) |
+| 01 | Woodblock Espresso Bar | `16:9` | `style-only` | Style-only transfer of traditional printmaking outlines, flat mineral pigments, and paper fibers onto a contemporary urban scene with zero motif bleed | [`style-only.md`](./style-only.md#01-woodblock-espresso-bar) |
+| 02 | Orbital Gouache Greenhouse | `16:9` | `style-only` | Style-only transfer of borderless opaque matte gouache illustration brushwork and nostalgic earth palettes onto a sci-fi subject | [`style-only.md`](./style-only.md#02-orbital-gouache-greenhouse) |
+| 03 | Ink-Epic Harbor Cyclist | `16:9` | `style-only` | Transferring bold hand-inked contours, thick oil-impasto brushwork, and 80/20 dark-to-crimson lighting onto a contemporary urban scene with zero historical subject bleed | [`style-only.md`](./style-only.md#03-ink-epic-harbor-cyclist) |

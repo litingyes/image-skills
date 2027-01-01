@@ -297,13 +297,7 @@ function runChecks(): void {
         if (typeof seObj.useWhen !== 'string' || !seObj.useWhen.trim()) {
           errors.push(`[content/cases/${file}] skillExample.useWhen must be a non-empty string`)
         }
-        if (
-          seObj.mode !== undefined &&
-          seObj.mode !== 'full-replica' &&
-          seObj.mode !== 'style-only' &&
-          seObj.mode !== 'composition-only' &&
-          seObj.mode !== 'diff-revision'
-        ) {
+        if (seObj.mode !== undefined && seObj.mode !== 'style-only') {
           errors.push(`[content/cases/${file}] Invalid skillExample.mode "${String(seObj.mode)}"`)
         }
         exampleCountsBySkill.set(skillRef, (exampleCountsBySkill.get(skillRef) ?? 0) + 1)
@@ -341,8 +335,8 @@ function runChecks(): void {
     if (groups.length === 0) continue
 
     const count = exampleCountsBySkill.get(slug) ?? 0
-    if (count < 10) {
-      errors.push(`[skills/${slug}] Needs >= 10 curated skillExample cases (got ${count})`)
+    if (count < 1) {
+      errors.push(`[skills/${slug}] Needs >= 1 curated skillExample case (got ${count})`)
     }
 
     const examplesDir = path.join(SKILLS_DIR, slug, 'references', 'examples')

@@ -1,36 +1,33 @@
-# Reverse Extraction Rubric & Bleed Traps
+# Style-DNA Extraction Guide & Bleed Traps
 
-Use this guide to translate visible image pixels into accurate, reproducible natural-language prompts without slipping into vague adjectives or leaking reference subjects. For worked mode examples, consult the [Curated Examples Index](./examples/INDEX.md) and read only the single matching mode file.
+Use this guide to extract pure, transferable visual style DNA from visible pixels without drifting into vague adjectives or leaking reference subjects. For worked `style-only` benchmarks, consult the [Curated Examples Index](./examples/INDEX.md) and [`style-only.md`](./examples/style-only.md).
 
-## 1. Visual Inspection Rubric
+## 1. Medium-Specific Physical Signatures
 
-| Visual Axis         | What to Measure                                                              | Concrete Phrasing Examples                                                                      |
-| ------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| **Linework**        | Presence, weight variance, edge texture, ink color                           | `tapered black brush contours`, `no outlines — edges defined solely by value shift`             |
-| **Edge Quality**    | Hard graphic cuts vs painterly broken edges vs optical depth blur            | `crisp foreground eye edges dissolving into loose dry-brush background silhouettes`             |
-| **Surface & Grain** | Matte impasto, cold-press paper tooth, clean vector gradient, film grain     | `directional thick oil brushwork with gritty rock texture`, `subtle 35mm shadow grain`          |
-| **Sheen Control**   | Matte vs satin vs specular highlights                                        | `matte weathered bronze with pinpoint edge glints — never glossy plastic`                       |
-| **Color Ratio**     | Dominant value mass (~70–80%), supporting tone (~15%), accent spark (~5–10%) | `deep obsidian and slate-teal shadows dominating ~80%, single sharp crimson accent ~15%`        |
-| **Light Geometry**  | Direction, hardness, color temperature, shadow fill                          | `low backlit fiery horizon carving hard amber rim highlights against cool indigo shadows`       |
-| **Camera Cue**      | Horizon height, foreshortening strength, lens compression, plane count       | `low wide-angle perspective exaggerating an outstretched foreground hand against distant peaks` |
+| Medium Family                           | Positive Physical Cues (Medium, Line, Grain, Palette, Light)                                                                                                                                                                                                                                  | Explicit Anti-Drift Guards (Pick 1–2)                                                                      |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Woodblock / Printmaking**             | Uniform fine hand-carved black key-block outlines, flat matte mineral pigment blocks with horizontal wood-grain rubbing texture, seamless _bokashi_ tonal washes, visible aged mulberry _washi_ paper fibers, restrained mineral palette (Prussian indigo, slate teal, raw ochre, aged cream) | `zero photographic lens blur`, `zero glossy 3D CG plastic sheen`, `zero outer white paper margins`         |
+| **Opaque Matte Gouache**                | Thick chalky opaque matte brushstrokes with dry-brushed feathered transitions, forms separated solely by neighboring flat-to-lightly-scumbled color planes resting on heavyweight cold-press paper tooth, nostalgic muted earth/pastel harmonies                                              | `strictly zero black outlines`, `zero glossy CGI plastic sheen`, `zero neon glow`                          |
+| **Hand-Inked Oil Impasto**              | Bold variable-weight black hand-inked brush contours fused with coarse directional oil-impasto brushwork and dry-brush surface grain, 80%+ restrained dark/earth shadow mass isolating one high-contrast focal accent, crisp directional rim light against cool shadows                       | `zero flat cel-shaded anime`, `zero glossy 3D CG plastic`                                                  |
+| **Analog Film / Editorial Photography** | Natural optical falloff at a realistic focal length, honest matte surface reflectance, subtle film grain anchored in deep shadows, restrained single-source or dual color-temperature practical light split, grounded highlight roll-off                                                      | `zero illustration outlines`, `zero synthetic plastic skin smoothing`, `zero artificial HDR halos`         |
+| **Watercolor / Ink Wash**               | Translucent layered pigment washes with pooled drying backruns, damp wet-into-wet color bleeding fading into warm cold-press cotton paper reserves, delicate calligraphic dry-brush edge variance, high negative-space value balance                                                          | `zero heavy opaque acrylic impasto`, `zero uniform digital vector gradients`, `zero crisp hard 3D shadows` |
 
-## 2. Subject-Bleed Traps to Watch For
+## 2. Subject-Bleed & Genre-Gravity Traps
 
-When running **`style-only`** mode, watch for hidden subject nouns disguised inside "style" descriptions:
+During `style-only` extraction, subject nouns frequently hide inside "style" or "lighting" phrases. Always rewrite them as neutral physics and add a **3-noun bleed fence** (`zero <motif 1>, zero <motif 2>, zero <motif 3>`) right before clean-frame closure when the source genre has strong gravity.
 
-- Bad: `"weathered bronze armor lighting with dusty battlefield haze and swirling dragon clouds"` (leaks armor, battlefield, dragon!)
-- Good: `"restrained charcoal and weathered ochre palette with dusty atmospheric haze, crisp warm rim highlights, and swirling dry-brush storm textures"`
+- **Bad:** `"weathered bronze armor lighting with dusty battlefield haze and swirling dragon clouds"` (leaks armor, battlefield, dragon)
+- **Good:** `"restrained charcoal and weathered ochre palette with dusty atmospheric haze, crisp warm rim highlights, and swirling dry-brush storm textures — zero ancient armor, zero battlefield weapons, zero dragons"`
 
-- Bad: `"bold calligraphic ink lines depicting ferocious warrior brows and crimson battle silk"` (leaks warrior, brows, silk!)
-- Good: `"bold variable-weight black ink contours fused with directional impasto shading, anchored by one high-saturation crimson-vermilion focal accent"`
+- **Bad:** `"coastal wave woodblock rhythm with curling foam blues framing the main subject"` (leaks waves and sea foam into an indoor café!)
+- **Good:** `"uniform fine black key-block outlines with flat Prussian indigo and aged cream mineral pigment blocks — zero ocean waves, zero coastal pines, zero wooden boats"`
 
-## 3. Curated Worked Examples
+- **Bad:** `"storybook autumn birch warmth casting cozy cottage glow over the dome"` (leaks birch trees and cottages into a sci-fi greenhouse!)
+- **Good:** `"thick chalky matte gouache planes in dusty terracotta, golden ochre, and sage green with soft ambient daylight — zero stone cottages, zero birch trees, zero rural dirt paths"`
 
-All 10 cross-medium worked cases are maintained in `content/cases/` and auto-synced into split, on-demand files under [`./examples/`](./examples/INDEX.md):
+## 3. Curated `style-only` Examples
 
-- [Full-Replica Extraction (Cross-Medium)](./examples/full-replica.md)
+All worked `style-only` cases are maintained in `content/cases/` and auto-synced into [`./examples/`](./examples/INDEX.md):
+
+- [Curated Examples Index](./examples/INDEX.md)
 - [Style-Only Transfer (Zero Subject Bleed)](./examples/style-only.md)
-- [Composition-Only Geometry Lock](./examples/composition-only.md)
-- [Surgical Diff-Revision Loops](./examples/diff-revision.md)
-
-Open **only the single file** matching the active mode to keep context focused.

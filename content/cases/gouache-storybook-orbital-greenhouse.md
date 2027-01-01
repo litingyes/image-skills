@@ -6,7 +6,7 @@ shotType: style-extraction
 aspectRatio: '16:9'
 skillExample:
   group: style-only
-  order: 6
+  order: 2
   mode: style-only
   useWhen: Style-only transfer of borderless opaque matte gouache illustration brushwork and nostalgic earth palettes onto a sci-fi subject
 tags:

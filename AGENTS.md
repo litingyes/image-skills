@@ -23,7 +23,7 @@ image-skills/
 │   └── image-reverse/
 ├── content/cases/                 # Single data source for gallery showcase & veto audits
 ├── evals/triggers.json            # Positive and near-miss negative trigger suites
-├── scripts/                       # sync-skills, check-evals, upload-asset (WebP/AVIF -> R2)
+├── scripts/                       # sync-skills, check-evals, upload-asset, prune-assets
 ├── web/                           # Astro 7 + Tailwind v4 + Preact gallery (Cloudflare Workers)
 ├── vite.config.ts                 # Vite+ fmt (Oxfmt), lint (Oxlint), and staged git hooks
 └── LICENSE                        # MIT (Code & Skills)
@@ -47,7 +47,7 @@ Key checks enforced by `scripts/check-evals.ts` (`pnpm run skills:eval`):
 - **Prompt hygiene:** Banned slop tokens (e.g., `masterpiece`, `best quality`, `8k`, `4k`, `hyperrealistic`, `unreal engine`, `octane render`) are rejected across prompts and generated examples.
 - **Guofeng text guardrail:** `guofeng-ink-epic` prompts must not request visible text, calligraphy, titles, captions, subtitles, or watermarks (negated clauses such as "zero text or calligraphy" are allowed).
 - **Trigger coverage:** `evals/triggers.json` must contain at least 5 `should_trigger: true` and 5 `should_trigger: false` queries per skill (each query > 10 characters).
-- **Curated example packs:** Each skill declaring example groups requires at least 10 `skillExample` cases with unique positive integer `order`, valid `group` and `useWhen`, and resolved `INDEX.md` anchors.
+- **Curated example packs:** Each skill declaring example groups requires at least 1 `skillExample` case per declared group (no artificial minimum total quota) with unique positive integer `order`, valid `group` and `useWhen`, and resolved `INDEX.md` anchors.
 
 ## Development & Git Hooks (`vite-plus`)
 
@@ -87,11 +87,24 @@ pnpm asset:upload path/to/render.png --case crimson-vanguard-closeup --dry-run
 # Upload all 3 variants directly to R2 via `cf r2 objects put`
 pnpm asset:upload path/to/render.png --case crimson-vanguard-closeup
 
-# Upload a reference image for image-reverse comparison sliders
-pnpm asset:upload path/to/ref.png --case ink-epic-style-transfer --role reference
+# Upload a reference image for image-reverse style-transfer sliders
+pnpm asset:upload path/to/ref.png --case woodblock-ukiyo-espresso-bar --role reference
 ```
 
 3. Paste the printed `media:` fields into `content/cases/<case-slug>.md`. The gallery reads `https://cdn.image-skills.litingyes.dev` directly from `config/storage.json` (overridable via `PUBLIC_ASSET_BASE_URL`).
+
+4. Prune orphaned R2 objects after removing or replacing cases (runs **read-only dry-run by default**; deploy the updated site first before deleting live objects):
+
+```bash
+# Preview orphaned objects under cases/ without deleting anything
+pnpm asset:prune
+
+# Limit the dry-run scan to a single case slug
+pnpm asset:prune --case ink-epic-style-transfer
+
+# Delete orphaned objects from R2 via `cf r2 objects bulk-delete`
+pnpm asset:prune --execute
+```
 
 ## Gallery Site (Astro + Cloudflare Workers)
 

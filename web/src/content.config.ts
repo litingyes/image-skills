@@ -33,15 +33,7 @@ const cases = defineCollection({
         group: z.string(),
         order: z.number().int().positive(),
         useWhen: z.string(),
-        mode: z
-          .enum(['full-replica', 'style-only', 'composition-only', 'diff-revision'])
-          .optional(),
-      })
-      .optional(),
-    comparison: z
-      .object({
-        preserveList: z.array(z.string()),
-        deltaNotes: z.array(z.string()),
+        mode: z.enum(['style-only']).optional(),
       })
       .optional(),
   }),

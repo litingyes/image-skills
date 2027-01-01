@@ -24,12 +24,7 @@ type CaseSkillExample = {
   group: string
   order: number
   useWhen: string
-  mode?: 'full-replica' | 'style-only' | 'composition-only' | 'diff-revision'
-}
-
-type CaseComparison = {
-  preserveList: string[]
-  deltaNotes: string[]
+  mode?: 'style-only'
 }
 
 type ParsedCase = {
@@ -43,7 +38,6 @@ type ParsedCase = {
   breakdown: string[]
   vetoNotes: string[]
   skillExample?: CaseSkillExample
-  comparison?: CaseComparison
 }
 
 export type SyncResult = {
@@ -136,31 +130,13 @@ function loadCasesWithExamples(): { cases: ParsedCase[]; errors: string[] } {
     const group = typeof se.group === 'string' ? se.group.trim() : ''
     const order = typeof se.order === 'number' ? se.order : NaN
     const useWhen = typeof se.useWhen === 'string' ? se.useWhen.trim() : ''
-    const mode =
-      se.mode === 'full-replica' ||
-      se.mode === 'style-only' ||
-      se.mode === 'composition-only' ||
-      se.mode === 'diff-revision'
-        ? se.mode
-        : undefined
+    const mode = se.mode === 'style-only' ? se.mode : undefined
 
     if (!group || !Number.isInteger(order) || order <= 0 || !useWhen) {
       errors.push(
         `content/cases/${file}: invalid skillExample fields (need group, positive int order, useWhen)`,
       )
       continue
-    }
-
-    const comparisonRaw = data.comparison
-    let comparison: CaseComparison | undefined
-    if (comparisonRaw && typeof comparisonRaw === 'object' && !Array.isArray(comparisonRaw)) {
-      const comp = comparisonRaw as Record<string, unknown>
-      if (Array.isArray(comp.preserveList) && Array.isArray(comp.deltaNotes)) {
-        comparison = {
-          preserveList: comp.preserveList.map((item) => String(item)),
-          deltaNotes: comp.deltaNotes.map((item) => String(item)),
-        }
-      }
     }
 
     cases.push({
@@ -174,7 +150,6 @@ function loadCasesWithExamples(): { cases: ParsedCase[]; errors: string[] } {
       breakdown: Array.isArray(data.breakdown) ? data.breakdown.map((item) => String(item)) : [],
       vetoNotes: Array.isArray(data.vetoNotes) ? data.vetoNotes.map((item) => String(item)) : [],
       skillExample: { group, order, useWhen, mode },
-      comparison,
     })
   }
 
@@ -270,16 +245,6 @@ function renderGroupMarkdown(group: ExampleGroupSpec, cases: ParsedCase[]): stri
     lines.push('', '### Veto Notes', '')
     for (const note of item.vetoNotes) {
       lines.push(`- ${note}`)
-    }
-    if (item.comparison) {
-      lines.push('', '### Diff-Revision Snapshot', '', '**Preserve-List (Locked Verbatim):**', '')
-      item.comparison.preserveList.forEach((entry, idx) => {
-        lines.push(`${idx + 1}. ${entry}`)
-      })
-      lines.push('', '**Surgical Delta Patch:**', '')
-      for (const delta of item.comparison.deltaNotes) {
-        lines.push(`- ${delta}`)
-      }
     }
     lines.push('')
   }

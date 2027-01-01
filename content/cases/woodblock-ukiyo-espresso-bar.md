@@ -6,7 +6,7 @@ shotType: style-extraction
 aspectRatio: '16:9'
 skillExample:
   group: style-only
-  order: 5
+  order: 1
   mode: style-only
   useWhen: Style-only transfer of traditional printmaking outlines, flat mineral pigments, and paper fibers onto a contemporary urban scene with zero motif bleed
 tags:

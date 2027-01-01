@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "asset:prune": "node scripts/prune-assets.ts",
     "asset:upload": "node scripts/upload-asset.ts",
     "build": "pnpm --filter @image-skills/web build",
     "check": "vp check",

@@ -5,23 +5,23 @@
       "should_trigger": true
     },
     {
-      "query": "I need an epic widescreen keyframe of a young Han strategist leaning over a wooden sand table spilling golden sand past tiny red command flags under a swirling storm sky.",
+      "query": "I need an epic 21:9 widescreen keyframe of a young Han strategist leaning over a wooden sand table spilling golden sand past tiny red command flags under a swirling storm sky.",
       "should_trigger": true
     },
     {
-      "query": "Generate a sweeping frontier canyon illustration of an ancient Chinese archer leaping across dark cliffs at crimson sunset above charging cavalry silhouettes in heavy dust haze.",
+      "query": "Generate a sweeping 21:9 frontier canyon illustration of an ancient Chinese archer leaping across dark cliffs at blazing sunset above charging cavalry silhouettes in heavy dust haze.",
       "should_trigger": true
     },
     {
-      "query": "Can you compile a prompt for a wuxia swordsman duel in heavy dark painterly ink-line style, mostly obsidian and charcoal with sharp vermilion accents and zero glossy 3D look?",
+      "query": "Can you compile a prompt for a wuxia swordsman waiting inside a rainy roadside inn lit only by one warm amber oil lamp against obsidian storm shadows, zero glossy 3D look?",
       "should_trigger": true
     },
     {
-      "query": "Refine this prompt for a Three Kingdoms vanguard rider so it stops looking like smooth plastic CG and brings back gritty hand-inked Chinese manhua brushwork.",
+      "query": "Refine this prompt for a Three Kingdoms vanguard duel so it stops looking like smooth plastic CG and brings back gritty hand-inked Chinese manhua brushwork with 80/20 dark-to-focal restraint.",
       "should_trigger": true
     },
     {
-      "query": "Make a dramatic 16:9 mythological Chinese thunder warrior standing on a craggy ridge, oil-impasto dark teal clouds and fiery ember rim light, no text anywhere.",
+      "query": "Make a dramatic 21:9 historical Chinese bamboo-bridge night duel in oil-impasto dark teal rain clouds with one molten blade-spark accent, no text anywhere.",
       "should_trigger": true
     },
     {
@@ -51,31 +51,43 @@
   ],
   "image-reverse": [
     {
-      "query": "I attached this illustration — reverse-engineer it into a clean universal natural-language prompt I can reuse directly.",
+      "query": "Extract only the hand-carved woodblock outlines, mineral pigment flats, and washi paper grain from this coastal wave print so I can apply that style to a modern late-night espresso bar with zero wave motifs.",
       "should_trigger": true
     },
     {
-      "query": "Extract only the art style, brush texture, lighting mood, and palette from this reference image without bringing its warrior or horses into my prompt for a quiet snowy harbor.",
+      "query": "Bottle just the opaque matte gouache brushwork, zero-outline edges, and muted earth palette from this autumn cottage painting and port it to an orbital space-station greenhouse.",
       "should_trigger": true
     },
     {
-      "query": "Borrow just the dramatic low-angle foreshortened composition and depth planes from the attached frame, then swap the subject to a futuristic mechanic holding a glowing wrench.",
+      "query": "I attached an epic ink-and-impasto illustration — extract only its rendering DNA, 80/20 shadow restraint, and lighting mood for a modern twilight harbor cyclist without leaking any armor, horses, or cliffs.",
       "should_trigger": true
     },
     {
-      "query": "Here is the original reference and my latest generated attempt. The pose and clouds match nicely, so lock those and give me a minimal patch to fix the overly glossy plastic shading and red color spill.",
+      "query": "Analyze the analog 35mm film grain, highlight roll-off, and dual color-temperature lighting mood in this attached photo so I can apply that visual look to a completely different street portrait subject.",
       "should_trigger": true
     },
     {
-      "query": "Break down this photo into decoupled subject, camera, medium, lighting, and color tracks so I can inspect why my recreations keep drifting.",
+      "query": "Extract the pure visual style DNA of this reference painting into a reusable universal prompt template with an [INSERT SUBJECT] slot and anti-drift medium guards.",
       "should_trigger": true
     },
     {
-      "query": "Analyze the lighting ratio and rim separation in this painting and write a style-only prompt with an [INSERT SUBJECT] slot.",
+      "query": "Break down this reference image's pigment ratios, sheen ceiling, linework behavior, and light hardness so I can recreate the same style on an unrelated architectural scene.",
       "should_trigger": true
     },
     {
-      "query": "Create a brand-new epic prompt from scratch of a Chinese frontier archer leaping over a canyon at dusk (no reference image attached).",
+      "query": "Make a 1:1 full-scene replica of the attached image keeping the exact same warrior character, costume, pose, weapon, background canyon, and camera angle.",
+      "should_trigger": false
+    },
+    {
+      "query": "Borrow only the low wide-angle foreshortened camera geometry and hand placement from this painting, and discard its brushstrokes and palette to make a sci-fi 35mm film still.",
+      "should_trigger": false
+    },
+    {
+      "query": "Here is my drifted AI draft next to the original reference — lock the matching pose in a Preserve-List and emit a surgical Delta Patch to fix the plastic gloss.",
+      "should_trigger": false
+    },
+    {
+      "query": "Create a brand-new 21:9 ink-painterly duel between two wuxia masters on a bamboo bridge from scratch with no reference image attached.",
       "should_trigger": false
     },
     {
@@ -83,19 +95,7 @@
       "should_trigger": false
     },
     {
-      "query": "Count how many cars are parked in the attached overhead parking lot photo and return the number as JSON.",
-      "should_trigger": false
-    },
-    {
       "query": "Convert this dashboard screenshot into Tailwind CSS and React components matching the spacing and card layout.",
-      "should_trigger": false
-    },
-    {
-      "query": "Summarize the key takeaways from this photographed book page and translate the quote into English.",
-      "should_trigger": false
-    },
-    {
-      "query": "Help me design a fresh 21:9 ink-painterly duel between two wuxia masters on a bamboo bridge using our epic historical style rules.",
       "should_trigger": false
     }
   ]

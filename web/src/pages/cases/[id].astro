@@ -207,50 +207,6 @@ function padIndex(n: number): string {
         </p>
       </section>
 
-      {data.comparison && (
-        <section class="space-y-6 rounded-2xl bg-surface p-6 sm:p-7">
-          <h2 class="font-display text-2xl font-medium tracking-[-0.02em] text-ink">
-            Diff-Revision Snapshot
-          </h2>
-          <div class="space-y-3">
-            <h3 class="font-sans text-sm font-semibold text-ink">
-              Preserve-List (Locked Verbatim)
-            </h3>
-            <ul class="space-y-2.5 text-[0.9375rem] leading-relaxed text-ink">
-              {data.comparison.preserveList.map((item, idx) => (
-                <li class="flex gap-3">
-                  <span class="mt-0.5 shrink-0 font-mono text-xs text-muted">{padIndex(idx)}</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div class="space-y-3 border-t border-hairline pt-5">
-            <h3 class="font-sans text-sm font-semibold text-ink">Surgical Delta Patch Notes</h3>
-            <ul class="space-y-2.5 text-[0.9375rem] leading-relaxed text-ink">
-              {data.comparison.deltaNotes.map((item) => (
-                <li class="flex gap-3">
-                  <svg
-                    class="mt-1.5 h-3.5 w-3.5 shrink-0 text-muted"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12h14"></path>
-                    <path d="m12 5 7 7-7 7"></path>
-                  </svg>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
       <article class="prose-gallery rounded-2xl bg-surface p-6 sm:p-8">
         <Content />
       </article>

@@ -4,7 +4,7 @@
 
 Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighting logic, and constraint hygiene — never copy recurring props verbatim into unrelated scenes.
 
-## 04. Sand-Table Strategist
+## 03. Sand-Table Strategist
 
 - **Shot:** `foreshortened-wide`
 - **Aspect:** `16:9`
@@ -28,7 +28,7 @@ Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighti
 - Ensure armor reads as laced dark iron lamellar rather than shiny European plate or sci-fi paneling.
 - Confirm full-bleed canvas edge to edge with zero corner text, zero watermarks, and zero letterbox bars.
 
-## 05. Bamboo Bridge Duel
+## 04. Bamboo Bridge Duel
 
 - **Shot:** `foreshortened-wide`
 - **Aspect:** `16:9`
@@ -37,7 +37,7 @@ Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighti
 
 ### Compiled Prompt
 
-> Dynamic wide-angle 16:9 widescreen full-bleed action illustration of a high-stakes night duel on a narrow, rain-slicked ancient wooden-plank rope suspension bridge arching across a deep misty bamboo ravine during a monsoon storm. On the left, a fierce ancient wuxia swordsman in sweeping tattered charcoal robes with a knotted dark crimson sash lunges low, driving a heavy curved single-edged war dao upward in both gloved hands. Opposite him from the right, an agile opponent in dark lacquered lamellar brigandine and wind-whipped black hair drops mid-leap, driving a straight iron jian downward. Their steel blades slam together dead center at a razor-sharp diagonal X intersection, exploding a focused shower of incandescent crimson-orange sparks right into the misty night air. Motion-blurred wet bamboo leaves, slashing rain streaks, and frayed bridge rope strands whip across the extreme foreground edges to amplify kinetic parallax. Below and behind the swaying planks, towering ink-black bamboo groves vanish into churning dark pine-teal gorge fog illuminated dimly from behind by stormy slate moonlight. Rendered as dark epic Guofeng manhua keyframe art fusing bold, variable-weight black hand-inked brush contours sharpening both silhouettes, flying robe folds, wet timber planks, and taut ropes with coarse directional oil-impasto shading and rough dry-brush rain mist — visibly hand-brushed matte texture, never flat cel-shaded anime and never smooth glossy 3D CG plastic. Over eighty percent wet obsidian, dark slate-teal fog, and charcoal wood punctuated sharply by the white-gold-to-crimson spark burst at blade contact and the fluttering dark crimson sash. Coherent dual-contrast lighting: intense warm spark core carving crisp orange-red edge highlights across wrists, cheekbones, jawlines, and iron blades against cool stormy blue-gray rim edges from the misted canyon sky. Edge-to-edge full-bleed painted frame, zero text, zero calligraphy, zero titles, zero watermarks, zero red artist seals, zero borders, zero black letterbox bars.
+> Dynamic wide-angle 21:9 widescreen full-bleed action illustration of a high-stakes night duel on a narrow, rain-slicked ancient wooden-plank rope suspension bridge arching across a deep misty bamboo ravine during a monsoon storm. On the left, a fierce ancient wuxia swordsman in sweeping tattered charcoal robes with a knotted dark crimson sash lunges low, driving a heavy curved single-edged war dao upward in both gloved hands. Opposite him from the right, an agile opponent in dark lacquered lamellar brigandine and wind-whipped black hair drops mid-leap, driving a straight iron jian downward. Their steel blades slam together dead center at a razor-sharp diagonal X intersection, exploding a focused shower of incandescent crimson-orange sparks right into the misty night air. Motion-blurred wet bamboo leaves, slashing rain streaks, and frayed bridge rope strands whip across the extreme foreground edges to amplify kinetic parallax. Below and behind the swaying planks, towering ink-black bamboo groves vanish into churning dark pine-teal gorge fog illuminated dimly from behind by stormy slate moonlight. Rendered as dark epic Guofeng manhua keyframe art fusing bold, variable-weight black hand-inked brush contours sharpening both silhouettes, flying robe folds, wet timber planks, and taut ropes with coarse directional oil-impasto shading and rough dry-brush rain mist — visibly hand-brushed matte texture, never flat cel-shaded anime and never smooth glossy 3D CG plastic. Over eighty percent wet obsidian, dark slate-teal fog, and charcoal wood punctuated sharply by the white-gold-to-crimson spark burst at blade contact and the fluttering dark crimson sash. Coherent dual-contrast lighting: intense warm spark core carving crisp orange-red edge highlights across wrists, cheekbones, jawlines, and iron blades against cool stormy blue-gray rim edges from the misted canyon sky. Edge-to-edge full-bleed painted frame, zero text, zero calligraphy, zero titles, zero watermarks, zero red artist seals, zero borders, zero black letterbox bars.
 
 ### Key Breakdown
 
@@ -50,28 +50,4 @@ Back to [Example Index](./INDEX.md). Adapt structural framing, brushwork, lighti
 
 - Inspect blade contact point, sword geometries (curved dao vs straight jian), and both fighters' two-handed grip anatomy.
 - Verify limbs, feet on wet planks, and airborne knees remain anatomically coherent without extra robes merging into legs.
-- Confirm full-bleed 16:9 canvas with zero text, zero red seals, zero speed-line manga panel borders, and zero letterbox bars.
-
-## 06. Snow-Pass Cavalry Charge
-
-- **Shot:** `foreshortened-wide`
-- **Aspect:** `16:9`
-- **Tags:** `tactical-foreshortened`, `cavalry`, `snow-squall`, `ink-line`, `impasto`
-- **Use when:** Low wide-angle foreshortened cavalry charge breaking out of a cold stone frontier pass during a blizzard
-
-### Compiled Prompt
-
-> Dramatic low wide-angle 16:9 widescreen full-bleed illustration using intense foreshortening at a frozen ancient Chinese stone mountain frontier pass during a charcoal blizzard. Charging diagonally straight toward the lower-right foreground lens, a heavily armored vanguard horseman leans low over the neck of a massive dark iron-barded warhorse whose front hooves burst upward, kicking thick dynamic plumes of dirty churned snow, mud, and ash directly toward the viewer. The rider's darkened lamellar iron armor and weathered bronze pauldrons carry snow-dusted red cord lacing; his extended iron-tipped spear drives forward in dramatic foreshortening, trailing a ragged vivid crimson tassel whipping backward across the blowing sleet. Behind him through howling wind-driven slate-gray snow squalls, a dense thunderous column of dark-silhouetted armored cavalry surges out from beneath weathered ancient rammed-earth and stone pass battlements topped with dark tattered banner silhouettes. Bold, variable-weight black hand-inked brush contours lock the horse musculature, iron barding plates, clenched gauntlet, spear shaft, and stone wall crenellations, fused with thick directional oil-impasto blizzard swirls and dry-brush snow spray — visibly hand-brushed matte texture, never flat cel-shaded anime and never smooth glossy 3D CG plastic. Over eighty percent obsidian iron, dark charcoal blizzard sky, dirty ash-gray snow, and slate fortress stone punctuated strictly by the frayed crimson spear tassel, small red armor cords, and faint glowing ember-amber glints breaking through distant storm clouds along the pass ridge. Strong low overcast storm backlight rim-lights churning snow spray, horse mane, steel spearheads, and jagged armor edges against deep cool charcoal shadows. Edge-to-edge full-bleed painted frame, zero text, zero calligraphy, zero titles, zero watermarks, zero red artist seals, zero borders, zero black letterbox bars.
-
-### Key Breakdown
-
-- Extreme diagonal foreshortening turns the iron spear shaft and kicked-up snow spray into an aggressive motion arrow aimed past the lens.
-- Cold slate-gray blizzard shadows hold over 80% of the canvas so the single crimson tassel and faint amber sky break register instantaneously.
-- Layered scale separates the detailed hero horseman and riveted barding from the simplified dark cavalry column pouring through the arched pass gate.
-- Variable-weight ink contours anchor anatomy on hooves, gauntlets, and battlements while dry-brush streaks carry howling sleet across the frame.
-
-### Veto Notes
-
-- Inspect horse head barding, front leg joints, hoof placement, and rider gauntlet grip along the spear shaft for natural structure.
-- Confirm snow keeps gritty ash-charcoal brushwork rather than blooming into clean airbrushed white digital haze.
-- Verify full-bleed 16:9 edges with zero text, zero seals, zero watermarks, and zero black letterbox bars.
+- Confirm full-bleed 21:9 canvas with zero text, zero red seals, zero speed-line manga panel borders, and zero letterbox bars.
