@@ -14,7 +14,6 @@ Maintainer and coding-agent guide for `image-skills`. For user-facing installati
 ```text
 image-skills/
 ├── AGENTS.md                      # Maintainer & coding-agent guide
-├── config/storage.json            # Cloudflare R2 bucket, accountId, and CDN domain defaults
 ├── skills/                        # 100% self-contained standalone skill packages
 │   ├── guofeng-ink-epic/
 │   └── image-reverse/
@@ -22,7 +21,7 @@ image-skills/
 ├── evals/
 │   ├── suites/                    # Versioned unseen Before-vs-After benchmark suites
 │   └── runs/                      # Local gitignored A/B snapshots, outputs, images & HTML reviews
-├── scripts/                       # sync-skills, validate-skills, eval-skills, eval-review-html, upload-asset, prune-assets
+├── scripts/                       # sync-skills, validate-skills, eval-skills, eval-review-html, r2, upload-asset, prune-assets
 ├── web/                           # Astro 7 + Tailwind v4 + Preact gallery (Cloudflare Workers)
 ├── vite.config.ts                 # Vite+ fmt (Oxfmt), lint (Oxlint), and staged git hooks
 └── LICENSE                        # MIT (Code & Skills)
@@ -96,7 +95,7 @@ On commit, `vp staged` automatically:
 
 ## Cloudflare R2 Asset Pipeline
 
-Gallery images are stored in Cloudflare R2 bucket **`image-skills`** and served via **`https://cdn.image-skills.litingyes.dev`** (configured in `config/storage.json`; edge caching is handled by the R2 custom domain).
+Gallery images are stored in Cloudflare R2 bucket **`image-skills`** and served via **`https://cdn.image-skills.litingyes.dev`** (configured in `scripts/r2.ts`, reusing `accountId` from `web/cloudflare.config.ts`, and in `web/src/lib/assets.ts`; edge caching is handled by the R2 custom domain).
 
 1. Authenticate with Cloudflare once using `cf` (reuses the same login used to deploy Workers — no R2 S3 API keys or `.env` needed locally):
 
@@ -104,7 +103,7 @@ Gallery images are stored in Cloudflare R2 bucket **`image-skills`** and served 
 pnpm exec cf auth login
 ```
 
-_(For headless or CI uploads, set `CLOUDFLARE_API_TOKEN` instead — see `.env.example`.)_
+_(For headless or CI uploads, set `CLOUDFLARE_API_TOKEN` directly in the environment.)_
 
 2. Encode and upload a local rendered image (auto-rotated, EXIF stripped, 2000px WebP + AVIF + 800px thumbnail):
 
@@ -119,7 +118,7 @@ pnpm asset:upload path/to/render.png --case crimson-vanguard-closeup
 pnpm asset:upload path/to/ref.png --case woodblock-ukiyo-espresso-bar --role reference
 ```
 
-3. Paste the printed `media:` fields into `content/cases/<case-slug>.md`. The gallery reads `https://cdn.image-skills.litingyes.dev` directly from `config/storage.json` (overridable via `PUBLIC_ASSET_BASE_URL`).
+3. Paste the printed `media:` fields into `content/cases/<case-slug>.md`. The gallery reads `https://cdn.image-skills.litingyes.dev` directly from `web/src/lib/assets.ts`.
 
 4. Prune orphaned R2 objects after removing or replacing cases (runs **read-only dry-run by default**; deploy the updated site first before deleting live objects):
 

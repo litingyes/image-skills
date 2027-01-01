@@ -1,20 +1,9 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const ROOT_DIR = path.resolve(__dirname, '..')
-const STORAGE_CONFIG_PATH = path.join(ROOT_DIR, 'config', 'storage.json')
-
-type StorageConfig = {
-  accountId: string
-  bucket: string
-  keyPrefix: string
-  publicBaseUrl: string
-}
+import { buildCfEnv, R2, resolveCfBin, ROOT_DIR } from './r2.ts'
 
 type Role = 'output' | 'reference'
 
@@ -25,21 +14,6 @@ type VariantSpec = {
   buffer: Buffer
   width: number
   height: number
-}
-
-function loadLocalEnv(): void {
-  const envPath = path.join(ROOT_DIR, '.env')
-  try {
-    process.loadEnvFile(envPath)
-  } catch (err) {
-    const code = (err as NodeJS.ErrnoException).code
-    if (code !== 'ENOENT') throw err
-  }
-}
-
-function resolveCfBin(): string {
-  const localBin = path.join(ROOT_DIR, 'node_modules', '.bin', 'cf')
-  return existsSync(localBin) ? localBin : 'cf'
 }
 
 function printUsage(): void {
@@ -157,7 +131,6 @@ async function encodeVariants(
 }
 
 async function main(): Promise<void> {
-  loadLocalEnv()
   const parsed = parseArgs(process.argv.slice(2))
   if (!parsed) {
     printUsage()
@@ -165,28 +138,15 @@ async function main(): Promise<void> {
     return
   }
 
-  const storage = JSON.parse(readFileSync(STORAGE_CONFIG_PATH, 'utf8')) as StorageConfig
-  const bucket = process.env.R2_BUCKET || storage.bucket
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || storage.accountId
-  const publicBaseUrl = (process.env.PUBLIC_ASSET_BASE_URL || storage.publicBaseUrl).replace(
-    /\/+$/,
-    '',
-  )
-
   const resolvedInput = path.resolve(process.cwd(), parsed.inputPath)
-  const variants = await encodeVariants(
-    resolvedInput,
-    storage.keyPrefix,
-    parsed.caseSlug,
-    parsed.role,
-  )
+  const variants = await encodeVariants(resolvedInput, R2.keyPrefix, parsed.caseSlug, parsed.role)
 
   console.log(
     `[upload-asset] Prepared ${variants.length} EXIF-stripped variants from ${parsed.inputPath}:`,
   )
   for (const variant of variants) {
     const kb = (variant.buffer.byteLength / 1024).toFixed(1)
-    const targetUrl = publicBaseUrl ? `${publicBaseUrl}/${variant.key}` : variant.key
+    const targetUrl = `${R2.publicBaseUrl}/${variant.key}`
     console.log(
       `  - ${variant.key} (${variant.width}x${variant.height}, ${kb} KB, ${variant.contentType}) -> ${targetUrl}`,
     )
@@ -211,10 +171,7 @@ async function main(): Promise<void> {
   }
 
   const cfBin = resolveCfBin()
-  const env = {
-    ...process.env,
-    CLOUDFLARE_ACCOUNT_ID: accountId,
-  }
+  const env = buildCfEnv()
   const tempDir = mkdtempSync(path.join(tmpdir(), 'image-skills-r2-'))
 
   try {
@@ -230,7 +187,7 @@ async function main(): Promise<void> {
             'put',
             variant.key,
             '--bucket-name',
-            bucket,
+            R2.bucket,
             '--content-type',
             variant.contentType,
             '--file',
@@ -245,10 +202,10 @@ async function main(): Promise<void> {
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err)
         throw new Error(
-          `cf upload failed for ${bucket}/${variant.key}: ${message}\nRun "pnpm exec cf auth login" first (or set CLOUDFLARE_API_TOKEN for CI).`,
+          `cf upload failed for ${R2.bucket}/${variant.key}: ${message}\nRun "pnpm exec cf auth login" first (or set CLOUDFLARE_API_TOKEN for CI).`,
         )
       }
-      const publicUrl = publicBaseUrl ? `${publicBaseUrl}/${variant.key}` : variant.key
+      const publicUrl = `${R2.publicBaseUrl}/${variant.key}`
       console.log(`[upload-asset] Uploaded -> ${publicUrl}`)
     }
   } finally {

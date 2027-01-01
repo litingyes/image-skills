@@ -1,20 +1,10 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { parse as parseYaml } from 'yaml'
+import { buildCfEnv, R2, resolveCfBin, ROOT_DIR } from './r2.ts'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const ROOT_DIR = path.resolve(__dirname, '..')
-const STORAGE_CONFIG_PATH = path.join(ROOT_DIR, 'config', 'storage.json')
 const CONTENT_CASES_DIR = path.join(ROOT_DIR, 'content', 'cases')
-
-type StorageConfig = {
-  accountId: string
-  bucket: string
-  keyPrefix: string
-  publicBaseUrl: string
-}
 
 type RemoteObject = {
   key: string
@@ -25,29 +15,14 @@ type RemoteObject = {
 const BULK_DELETE_BATCH_SIZE = 1000
 const LIST_PAGE_SIZE = 1000
 
-function loadLocalEnv(): void {
-  const envPath = path.join(ROOT_DIR, '.env')
-  try {
-    process.loadEnvFile(envPath)
-  } catch (err) {
-    const code = (err as NodeJS.ErrnoException).code
-    if (code !== 'ENOENT') throw err
-  }
-}
-
-function resolveCfBin(): string {
-  const localBin = path.join(ROOT_DIR, 'node_modules', '.bin', 'cf')
-  return existsSync(localBin) ? localBin : 'cf'
-}
-
 function printUsage(): void {
   console.log(
     [
       'Usage: pnpm asset:prune [--case <slug>] [--dry-run] [--execute]',
       '',
-      'Lists R2 objects under config/storage.json keyPrefix (default "cases/") that are no longer',
-      'referenced by any case frontmatter under content/cases/. Runs in read-only dry-run mode by',
-      'default so live CDN assets are never deleted until explicitly confirmed.',
+      `Lists R2 objects under "${R2.keyPrefix}/" that are no longer referenced by any case`,
+      'frontmatter under content/cases/. Runs in read-only dry-run mode by default so live',
+      'CDN assets are never deleted until explicitly confirmed.',
       '',
       'Options:',
       '  --case <slug>  Limit scan and pruning to cases/<slug>/',
@@ -214,33 +189,26 @@ function formatBytes(bytes: number): string {
 }
 
 function main(): void {
-  loadLocalEnv()
   const parsed = parseArgs(process.argv.slice(2))
   if (!parsed) {
     printUsage()
     return
   }
 
-  const storage = JSON.parse(readFileSync(STORAGE_CONFIG_PATH, 'utf8')) as StorageConfig
-  const bucket = process.env.R2_BUCKET || storage.bucket
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || storage.accountId
-  const keyPrefix = storage.keyPrefix.replace(/^\/+|\/+$/g, '')
+  const keyPrefix = R2.keyPrefix
   const prefix = parsed.caseSlug ? `${keyPrefix}/${parsed.caseSlug}/` : `${keyPrefix}/`
 
   const { referenced, caseCount } = collectReferencedKeys()
   const cfBin = resolveCfBin()
-  const env = {
-    ...process.env,
-    CLOUDFLARE_ACCOUNT_ID: accountId,
-  }
+  const env = buildCfEnv()
 
-  const remote = listRemoteObjects(cfBin, bucket, prefix, env)
+  const remote = listRemoteObjects(cfBin, R2.bucket, prefix, env)
   const orphans = remote.filter((obj) => !referenced.has(obj.key))
   const activeCount = remote.length - orphans.length
   const orphanBytes = orphans.reduce((sum, obj) => sum + (obj.size ?? 0), 0)
 
   console.log(
-    `[prune-assets] Scanned ${remote.length} object(s) in ${bucket}/${prefix} against ${caseCount} case(s) (${activeCount} active, ${orphans.length} orphaned, ${formatBytes(orphanBytes)}).`,
+    `[prune-assets] Scanned ${remote.length} object(s) in ${R2.bucket}/${prefix} against ${caseCount} case(s) (${activeCount} active, ${orphans.length} orphaned, ${formatBytes(orphanBytes)}).`,
   )
 
   if (orphans.length === 0) {
@@ -284,7 +252,7 @@ function main(): void {
           'objects',
           'bulk-delete',
           '--bucket-name',
-          bucket,
+          R2.bucket,
           '--force',
           '--body',
           JSON.stringify(batch),
@@ -303,7 +271,7 @@ function main(): void {
   }
 
   console.log(
-    `\n[prune-assets] Deleted ${deleted} orphaned object(s) (${formatBytes(orphanBytes)}) from ${bucket}.`,
+    `\n[prune-assets] Deleted ${deleted} orphaned object(s) (${formatBytes(orphanBytes)}) from ${R2.bucket}.`,
   )
 }
 

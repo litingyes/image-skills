@@ -1,17 +1,7 @@
-import storageConfig from '../../../config/storage.json'
-
-const rawBaseUrl =
-  (import.meta.env.PUBLIC_ASSET_BASE_URL as string | undefined) || storageConfig.publicBaseUrl || ''
-
-export const ASSET_BASE_URL = rawBaseUrl.replace(/\/+$/, '')
-
-export const STORAGE_META = {
-  bucket: storageConfig.bucket,
-  keyPrefix: storageConfig.keyPrefix,
-}
+export const ASSET_BASE_URL = 'https://cdn.image-skills.litingyes.dev'
 
 export function resolveMediaUrl(key?: string): string | null {
-  if (!key || !ASSET_BASE_URL) return null
+  if (!key) return null
   const normalizedKey = key.replace(/^\/+/, '')
   return `${ASSET_BASE_URL}/${normalizedKey}`
 }
