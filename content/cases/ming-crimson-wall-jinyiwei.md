@@ -26,7 +26,10 @@ vetoNotes:
   - Inspect wushamao wings (must protrude FLAT horizontally left and right, NOT upward), full natural hairline under wangjin, zero queues/horseshoe cuffs/rosary beads.
   - Confirm expansive calm cinnabar wall negative space with subtle fine patina and clean full-bleed 9:16 edges.
 media:
-  status: pending
+  status: ready
+  outputKey: cases/ming-crimson-wall-jinyiwei/output.webp
+  width: 756
+  height: 1344
   alt: Minimalist vertical 35mm film portrait of a handsome young Ming dynasty imperial guard in crimson feiyufu brocade and flat-winged wushamao against a snow-dusted cinnabar palace wall
   palettePreview:
     - '#862f29'

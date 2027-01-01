@@ -26,7 +26,10 @@ vetoNotes:
   - Confirm frame stays quiet and uncluttered with generous soft lime-plaster and misty air breathing space (no busy bamboo/prop pileup).
   - Verify plain gray earthenware eaves, open straight-front beizi collar, and clean full-bleed 9:16 edges with zero text or seals.
 media:
-  status: pending
+  status: ready
+  outputKey: cases/song-celadon-veranda-portrait/output.webp
+  width: 756
+  height: 1344
   alt: Minimalist vertical 35mm film portrait of a graceful young Song dynasty woman in a moon-white silk beizi and celadon moxiong beside a cedar column in misty rain
   palettePreview:
     - '#8ea19d'

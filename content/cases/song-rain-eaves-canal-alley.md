@@ -26,7 +26,10 @@ vetoNotes:
   - Verify plain gray earthenware tiles and plumb vertical timber columns with zero yellow glazed palace roofs.
   - Check blank uninscribed lanterns and clean full-bleed 9:16 edges with zero stray text, seals, or border bars.
 media:
-  status: pending
+  status: ready
+  outputKey: cases/song-rain-eaves-canal-alley/output.webp
+  width: 756
+  height: 1344
   alt: Minimalist vertical 35mm analog film view of one misty Song dynasty single-arch granite bridge and one slender gray-tiled timber pavilion corner reflected in still water
   palettePreview:
     - '#33404b'

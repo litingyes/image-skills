@@ -26,7 +26,10 @@ vetoNotes:
   - 'Verify uncluttered staging: table holds ONLY ONE blue-and-white vase, no extra censer/fan/candlestick clutter.'
   - Inspect flat front mamianqun apron panel, clean huanghuali curves, and clean full-bleed 9:16 frame with zero text or seals.
 media:
-  status: pending
+  status: ready
+  outputKey: cases/ming-huanghuali-scholar-hall/output.webp
+  width: 756
+  height: 1344
   alt: Minimalist vertical 35mm film study of a radiant young Ming dynasty noblewoman in indigo standing-collar ao and crimson-gold mamianqun seated in a huanghuali chair beside one blue-and-white porcelain vase
   palettePreview:
     - '#2a221d'

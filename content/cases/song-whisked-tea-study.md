@@ -26,7 +26,10 @@ vetoNotes:
   - Verify table holds ONLY the Jian ware bowl with whisk and one celadon censer (no cluttered teapots, ewers, or carved screens).
   - Check five-finger natural grip alignment and blank window panes with zero text, calligraphy, seals, or letterbox/pillarbox bars.
 media:
-  status: pending
+  status: ready
+  outputKey: cases/song-whisked-tea-study/output.webp
+  width: 756
+  height: 1344
   alt: Minimalist vertical 35mm film photograph of a refined young Song scholar whisking tea in a black Jian ware bowl beside one celadon censer against glowing paper lattice windows
   palettePreview:
     - '#dfd8c8'

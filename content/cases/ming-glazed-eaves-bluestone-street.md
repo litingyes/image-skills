@@ -26,7 +26,10 @@ vetoNotes:
   - Check plumb vertical colonnade pillars and weathered matte ceramic tile patina rather than shiny plastic game textures.
   - Verify clean full-bleed 9:16 edges with zero stray text, plaques, calligraphy, red seals, or borders.
 media:
-  status: pending
+  status: ready
+  outputKey: cases/ming-glazed-eaves-bluestone-street/output.webp
+  width: 756
+  height: 1344
   alt: Minimalist vertical 35mm analog film architectural view of a single Ming dynasty cinnabar palace colonnade with emerald-and-yellow glazed double eaves against clear pale-blue late-afternoon sky
   palettePreview:
     - '#7c2f27'
