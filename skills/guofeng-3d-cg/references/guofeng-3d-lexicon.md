@@ -6,7 +6,7 @@ Use this reference to pick unified non-photographic 3D-CG / luminous 2.5D painte
 
 The aesthetic power of `guofeng-3d-cg` comes from **artistic medium unity** across face, hair, costume, and motif, **maximalist haute-couture ornamental density**, and **lifted milky backlit haze**:
 
-- **Unified Non-Photographic Medium:** Anchor the entire frame as a **unified high-budget Chinese Xianxia 3D CG animated film still fused with luminous 2.5D painterly atmospheric lighting** — zero live-action skin pores, zero cosplay wig texture, and zero visible ball-jointed doll seams.
+- **Unified Non-Photographic Medium:** Anchor the entire frame as a **unified high-budget Chinese Xianxia 3D CG animated film still fused with luminous 2.5D painterly atmospheric lighting** (keep `'painterly'` scoped to lighting, haze, or motion blur — never write `'painterly brushwork'`).
 - **Smooth Porcelain-CG Beauty & Hair Curtains:** Idealized young-adult East Asian 3D-CG facial proportions — smooth jade-porcelain or snow-porcelain CG face, narrow sculpted nose, refined elongated almond eyes (never `oversized` cute doll eyes), delicate V-chin, luminous creamy specular gleam on bare shoulder peaks, and **wild frothy halos or vertical curtains of ultra-fine backlit hair wisps** melting into bright mist.
 - **Maximalist Haute-Couture Ornamental Density:** Never strip costumes down to plain robes or scatter a handful of sparse floating feathers:
   - _Plumage:_ monumental **unbroken dense wall** of hundreds of overlapping iridescent peacock tail feathers filling the background before dissolving into directional motion blur and metallic light glints; plush cloud of dark chest feathers; needle-thin radiating golden hairpin rays.
@@ -14,7 +14,7 @@ The aesthetic power of `guofeng-3d-cg` comes from **artistic medium unity** acro
   - _Dunhuang Craft:_ multi-layered jingling antique-gold back-chains with crimson and turquoise drops, embossed multi-petal gold lotus armlets, **dense stacks of antique hammered bronze-gold bangles covering both forearms**, dark weathered antique _pipa_ painted with faded mineral murals, wide wet-dyed floral-patterned sheer ribbons.
   - _Woodland Spirit Craft:_ cascading translucent glowing white hair curtains, antique-gold antler-branch chest piece entwined with tiny crimson berries and emerald ivy vines, dew-beaded weathered antlers with tiny white blossoms, dreamy alabaster-white CG stag.
 - **Lifted Milky Backlit Haze & Painterly Motion:** Flood luminous milky silver-white fog smoothly across foreground and background so dark shadow corners lift gently instead of crushing into harsh cutout black; use soft directional painterly motion blur on whipping braids, flying ribbons, sleeves, and outer plumage.
-- **Explicit Anti-Drift Contrast:** Always append explicit negative guards: `zero live-action photography, zero real skin pores, zero cosplay realism, zero sparse floating loose feathers, zero flat cel-shaded anime, zero black outlines, zero Pixar cartoon proportions, zero cute oversized doll eyes, zero visible ball-jointed doll seams, zero neon glow`.
+- **Positive Pre-Emption + Minimal 2-Clause Closing Guard:** Keep concrete forbidden nouns (`doll eyes`, `doll seams`, `Pixar`, `real forest trees`, `brown trunks`, `clouds`, `sparse floating loose feathers`, `skin pores`, `cosplay`) strictly out of the compiled prompt — enforce them positively inside Stages 1–5 and close Stage 6 with only `no photographic realism, no 2D drawn outlines, no flat cel-shading, no neon glow; full-bleed edge-to-edge <AR> artwork, no text, seals, watermarks, or borders.`
 
 ## 2. Idealized 3D-CG Facial Archetypes
 
@@ -29,19 +29,19 @@ Anchor one cool, high-charisma young-adult profile — never generic smiling sto
 
 ## 3. Luminous Void & Atmospheric Haze Presets
 
-Every preset lifts shadow depth with **dreamy milky backlit haze** inside a pure abstract mist-to-shadow void (strictly zero literal green forest trees, zero brown tree trunks, zero daytime clouds):
+Every preset lifts shadow depth with **dreamy milky backlit haze** inside a pure, featureless atmospheric void — describe this emptiness **positively** (never mention literal trees, trunks, sky, or clouds inside the compiled prompt):
 
 | Mood Preset          | Luminous Backlit Haze Anchor                                                        | Depth & Contrast Anchor                                                               |
 | -------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `luminous-mist`      | Blazing lifted milky silver-white mist + single crisp white-gold hairpin starburst  | Dense unbroken plumage dissolving right into sweeping motion blur & metallic glints   |
-| `dappled-sylvan`     | Luminous golden-white dappled sunlight pools + blazing overhead milky white bloom   | Pure cool silver-grey misty void (zero green trees, zero brown trunks, zero sky)      |
-| `celestial-backglow` | Overexposed blinding milky-white sky haze turning sheer floral ribbons translucent  | Sculpted warm-dark shadow beneath chin, arm, back-chains & dark mural-painted _pipa_  |
+| `dappled-sylvan`     | Luminous golden-white dappled sunlight pools + blazing overhead milky white bloom   | Pure, featureless cool silver-grey misty void                                         |
+| `celestial-backglow` | Overexposed blinding milky-white sky haze, completely clear and featureless         | Sculpted warm-dark shadow beneath chin, arm, back-chains & dark mural-painted _pipa_  |
 | `lantern-halation`   | Lifted milky silver-white backlit fog melting frothy pearl tail fins + molten flame | Soft charcoal twilight upper-right void framing jewel-scaled glowing fish-dragon body |
 
 ## 4. Tilt, Edge-Bleed & Prompt Economy
 
-- **Framing:** Default `16:9` tight chest-up/bust-up close-up with `15°–22°` diagonal tilt (or intimate cheek-to-cheek close-up) and bold edge-bleed cropping of crowns, antlers, braids, ribbons, and dense plumage walls.
-- **Word Budget:** Aim for **~250–330 words** in one cohesive paragraph focused on medium unity, haute-couture ornamental density, backlit translucency, and luminous haze. Never write `oversized eyes` (triggers doll-cute drift) or camera-lens f-stops (triggers live-action cosplay pores).
+- **Framing:** Default `16:9` tight chest-up/bust-up close-up with `15°–22°` diagonal tilt (or intimate cheek-to-cheek close-up) and bold edge-bleed cropping of outer ribbons, hair wisps, antlers, and dense plumage walls — while keeping primary headdress crowns and hero instrument heads readable inside the silhouette.
+- **Word Budget:** Aim for **~250–330 words** in one cohesive paragraph focused on explicit gender, medium unity (`luminous 2.5D painterly atmospheric lighting`, never `'painterly brushwork'`), haute-couture ornamental density, backlit translucency, and lifted chiaroscuro haze, closing with the minimal 2-clause guard. Never inject camera-lens f-stops or concrete forbidden-noun lists.
 
 ## 5. Curated Worked Examples
 
